@@ -26,3 +26,33 @@ A virtual reality archery simulator for the Meta Quest 3 designed to replicate g
 
 Link: https://docs.google.com/spreadsheets/d/1Oo0zfx4uswTTy0x0BhZgoyRGSEZG6QcqcQnDa6j-dgI/edit?usp=sharing
 
+---
+
+# Projet INFO4900 - Simulateur d'arc et de flèches
+
+## Aperçu du projet
+
+Un simulateur de tir à l'arc en réalité virtuelle pour le Meta Quest 3, conçu pour reproduire fidèlement le maniement d'un véritable arc. Le projet se concentre sur une mécanique de tension à deux mains, des trajectoires de flèches réalistes et un environnement de tir réactif permettant de tester la précision et la technique.
+
+### Scénario utilisateur et boucle de jeu
+**Calibration et apparition** : L'utilisateur commence à un poste de tir, avec sa taille calibrée, et choisit sa main dominante via l'interface utilisateur intégrée au monde virtuel.\
+**Carquois et encochage** : Le joueur porte la main à sa hanche pour saisir une flèche, l'aligne avec la corde et l'enclenche au point d'encochage.\
+**Tension et visée** : Le joueur tire la corde vers l'arrière grâce au suivi spatial des deux mains. À mesure que la distance de tension augmente, la tension de la corde, le retour sonore et les vibrations des manettes s'intensifient.\
+**Décoche et balistique** : Au relâchement, accompagné d'un retour sonore, la flèche est tirée selon le vecteur de tension, avec une chute due à la gravité et un ralentissement fixe dû à la résistance de l'air.\
+**Pointage et réinitialisation** : La flèche se plante dans la cible, déclenchant un retour sonore et mettant à jour le tableau de score physique du champ de tir. Les joueurs peuvent changer de poste de tir grâce à la locomotion par téléportation.
+
+
+## Rôles
+
+| Rôle | Membre |
+| :--- | :--- |
+| 1. Gestion de projet et intégration | Riley |
+| 2. Interactions en RV | Ahamed |
+| 3. Locomotion, ergonomie et interfaces | Rokiatou |
+| 4. Environnements et systèmes | Ghita |
+| 5. Tests, compilations et performance | Ny |
+
+## Backlog
+
+Lien : https://docs.google.com/spreadsheets/d/1Oo0zfx4uswTTy0x0BhZgoyRGSEZG6QcqcQnDa6j-dgI/edit?usp=sharing
+
