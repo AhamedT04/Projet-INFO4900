@@ -1,0 +1,144 @@
+using System;
+using UnityEngine;
+using UnityEngine.XR.Interaction.Toolkit;
+using UnityEngine.XR.Interaction.Toolkit.Interactables;
+using UnityEngine.XR.Interaction.Toolkit.Interactors;
+
+/// <summary>
+/// Corde de l'arc. C'est un "interactable" que la deuxième main attrape (grip) et tire vers l'arrière.
+/// - Calcule la tension (0 = repos, 1 = tension max) en projetant la main sur l'axe de tir.
+/// - Déplace le point d'encoche et redessine la corde.
+/// - Envoie des vibrations de plus en plus fortes pendant la tension.
+/// - Au relâchement, déclenche l'événement Released(tension) que l'ArrowLauncher écoute.
+/// </summary>
+[DefaultExecutionOrder(-100)] // doit s'initialiser avant l'arc parent (voir Awake)
+public class BowString : XRBaseInteractable
+{
+    [Header("Géométrie de la corde")]
+    [Tooltip("Position de l'encoche quand la corde est au repos.")]
+    [SerializeField] Transform restPoint;
+    [Tooltip("Position de l'encoche à la tension maximale.")]
+    [SerializeField] Transform fullDrawPoint;
+    [SerializeField] Transform topTip;
+    [SerializeField] Transform bottomTip;
+    [SerializeField] LineRenderer stringLine;
+
+    [Header("Retour haptique")]
+    [SerializeField, Range(0f, 1f)] float maxPullAmplitude = 0.5f;
+    [SerializeField] float hapticInterval = 0.05f;
+    [SerializeField, Range(0f, 1f)] float releaseAmplitude = 0.8f;
+
+    /// <summary>Appelé au relâchement de la corde, avec la tension (0..1).</summary>
+    public event Action<float> Released;
+
+    /// <summary>Tension actuelle, entre 0 et 1.</summary>
+    public float PullAmount { get; private set; }
+
+    /// <summary>Direction de tir : de la position tendue vers la position de repos.</summary>
+    public Vector3 ShotDirection => (restPoint.position - fullDrawPoint.position).normalized;
+
+    float hapticTimer;
+
+    protected override void Awake()
+    {
+        // Un XRGrabInteractable dont la liste "Colliders" est vide récupère TOUS les colliders enfants.
+        // L'arc (parent) prendrait alors aussi le collider de la corde, et la main attraperait l'arc
+        // au lieu de la corde. On remplit donc la liste de l'arc nous-mêmes, sans notre collider.
+        var myCollider = GetComponent<Collider>();
+        var bow = transform.parent != null ? transform.parent.GetComponentInParent<XRBaseInteractable>() : null;
+        if (bow != null && bow.colliders.Count == 0)
+        {
+            foreach (var c in bow.GetComponentsInChildren<Collider>())
+                if (c != myCollider && !c.isTrigger)
+                    bow.colliders.Add(c);
+        }
+
+        base.Awake();
+    }
+
+    public override void ProcessInteractable(XRInteractionUpdateOrder.UpdatePhase updatePhase)
+    {
+        base.ProcessInteractable(updatePhase);
+
+        // La phase Dynamic est appelée une fois par image (comme Update).
+        if (updatePhase != XRInteractionUpdateOrder.UpdatePhase.Dynamic || !isSelected)
+            return;
+
+        Vector3 handPosition = firstInteractorSelecting.GetAttachTransform(this).position;
+        PullAmount = ComputePull(handPosition);
+        transform.position = Vector3.Lerp(restPoint.position, fullDrawPoint.position, PullAmount);
+        SendPullHaptics();
+    }
+
+    /// <summary>
+    /// Projection scalaire de la main sur l'axe repos → tension max, ramenée entre 0 et 1.
+    /// t = ((main - repos) · axe) / |axe|²
+    /// </summary>
+    float ComputePull(Vector3 handPosition)
+    {
+        Vector3 axis = fullDrawPoint.position - restPoint.position;
+        float t = Vector3.Dot(handPosition - restPoint.position, axis) / axis.sqrMagnitude;
+        return Mathf.Clamp01(t);
+    }
+
+    void SendPullHaptics()
+    {
+        hapticTimer -= Time.deltaTime;
+        if (hapticTimer > 0f || PullAmount < 0.01f)
+            return;
+
+        hapticTimer = hapticInterval;
+        if (firstInteractorSelecting is XRBaseInputInteractor controller)
+            controller.SendHapticImpulse(PullAmount * maxPullAmplitude, hapticInterval);
+    }
+
+    protected override void OnSelectExited(SelectExitEventArgs args)
+    {
+        base.OnSelectExited(args);
+
+        if (PullAmount > 0.01f && args.interactorObject is XRBaseInputInteractor controller)
+            controller.SendHapticImpulse(releaseAmplitude * PullAmount, 0.1f);
+
+        ReleaseString();
+    }
+
+    void ReleaseString()
+    {
+        // On prévient l'ArrowLauncher AVANT de remettre la corde au repos,
+        // pour que la flèche parte de la position tendue.
+        if (PullAmount > 0.01f)
+            Released?.Invoke(PullAmount);
+
+        PullAmount = 0f;
+        transform.position = restPoint.position;
+    }
+
+    // --- Test sans casque (utilisé par BowKeyboardTester) ---
+
+    /// <summary>Force une tension (0..1) comme si une main tirait la corde.</summary>
+    public void DebugSetPull(float pull)
+    {
+        if (isSelected) return; // une vraie main tient déjà la corde
+        PullAmount = Mathf.Clamp01(pull);
+        transform.position = Vector3.Lerp(restPoint.position, fullDrawPoint.position, PullAmount);
+    }
+
+    /// <summary>Relâche la corde tendue par DebugSetPull.</summary>
+    public void DebugRelease()
+    {
+        if (isSelected) return;
+        ReleaseString();
+    }
+
+    void LateUpdate()
+    {
+        // La corde est redessinée à chaque image : sommet → encoche → bas.
+        if (stringLine == null || topTip == null || bottomTip == null)
+            return;
+
+        stringLine.positionCount = 3;
+        stringLine.SetPosition(0, topTip.position);
+        stringLine.SetPosition(1, transform.position);
+        stringLine.SetPosition(2, bottomTip.position);
+    }
+}
