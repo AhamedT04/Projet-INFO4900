@@ -81,27 +81,27 @@ MonoBehaviour:
   m_Name: Standalone
   m_EditorClassIdentifier: Unity.XR.OpenXR::UnityEngine.XR.OpenXR.OpenXRSettings
   features:
-  - {fileID: -1285921321462849325}
-  - {fileID: 1483959819789630360}
-  - {fileID: -2794225838302780032}
-  - {fileID: -3967005074371781263}
-  - {fileID: -7034292745371848582}
-  - {fileID: -3502803441673917180}
   - {fileID: -1126462636236791551}
-  - {fileID: -5289214772104685614}
-  - {fileID: -7876538871670796573}
-  - {fileID: 769209314975681776}
-  - {fileID: -5281712392407149662}
-  - {fileID: -9148603349784970833}
-  - {fileID: 6021421509598028803}
-  - {fileID: 4636421123083854621}
+  - {fileID: -2794225838302780032}
+  - {fileID: -3502803441673917180}
   - {fileID: 6013769431637095781}
-  - {fileID: 7447567484756944889}
-  - {fileID: 282683711422253985}
-  - {fileID: 2960274568109758508}
-  - {fileID: 9011925644883648553}
   - {fileID: -6131373538515961338}
+  - {fileID: -7034292745371848582}
+  - {fileID: -7876538871670796573}
+  - {fileID: 9011925644883648553}
+  - {fileID: 769209314975681776}
+  - {fileID: -5289214772104685614}
+  - {fileID: 2960274568109758508}
+  - {fileID: 6021421509598028803}
+  - {fileID: -9148603349784970833}
   - {fileID: 5057459574252870127}
+  - {fileID: 7447567484756944889}
+  - {fileID: 1483959819789630360}
+  - {fileID: -5281712392407149662}
+  - {fileID: 4636421123083854621}
+  - {fileID: -1285921321462849325}
+  - {fileID: -3967005074371781263}
+  - {fileID: 282683711422253985}
   customLoaderName: 
   m_renderMode: 1
   m_latencyOptimization: 0
@@ -114,7 +114,7 @@ MonoBehaviour:
   m_symmetricProjection: 0
   m_optimizeMultiviewRenderRegions: 0
   m_multiviewRenderRegionsOptimizationMode: 0
-  m_hasMigratedMultiviewRenderRegionSetting: 0
+  m_hasMigratedMultiviewRenderRegionSetting: 1
   m_foveatedRenderingApi: 1
   m_useOpenXRPredictedTime: 1
 --- !u!114 &-6131373538515961338
@@ -173,7 +173,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: feeef8d85de8db242bdda70cc7ff5acd, type: 3}
   m_Name: OculusTouchControllerProfile Standalone
   m_EditorClassIdentifier: Unity.XR.OpenXR::UnityEngine.XR.OpenXR.Features.Interactions.OculusTouchControllerProfile
-  m_enabled: 0
+  m_enabled: 1
   nameUi: Oculus Touch Controller Profile
   version: 0.0.1
   featureIdInternal: com.unity.openxr.feature.input.oculustouch
@@ -430,7 +430,7 @@ MonoBehaviour:
   m_symmetricProjection: 0
   m_optimizeMultiviewRenderRegions: 0
   m_multiviewRenderRegionsOptimizationMode: 0
-  m_hasMigratedMultiviewRenderRegionSetting: 0
+  m_hasMigratedMultiviewRenderRegionSetting: 1
   m_foveatedRenderingApi: 1
   m_useOpenXRPredictedTime: 1
 --- !u!114 &2960274568109758508
@@ -546,7 +546,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2b7365b139f7aec43b23d26b7a48b5a6, type: 3}
   m_Name: MetaQuestTouchPlusControllerProfile Standalone
   m_EditorClassIdentifier: Unity.XR.OpenXR::UnityEngine.XR.OpenXR.Features.Interactions.MetaQuestTouchPlusControllerProfile
-  m_enabled: 0
+  m_enabled: 1
   nameUi: Meta Quest Touch Plus Controller Profile
   version: 0.0.1
   featureIdInternal: com.unity.openxr.feature.input.metaquestplus
