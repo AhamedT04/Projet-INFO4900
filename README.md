@@ -22,6 +22,44 @@ A virtual reality archery simulator for the Meta Quest 3 designed to replicate g
 | 4. Environments and systems | Ghita |
 | 5. Testing, builds and performance | Ny |
 
+## Project structure
+
+```
+Assets/
+├── Scenes/
+│   ├── Main.unity                 ← the actual game (Riley only)
+│   └── Sandbox/
+│       ├── Sandbox_Template.unity ← starting point for every sandbox
+│       ├── Sandbox_Riley.unity
+│       ├── Sandbox_Ahamed.unity
+│       ├── Sandbox_Rokiatou.unity
+│       ├── Sandbox_Ghita.unity
+│       └── Sandbox_Ny.unity
+└── _Project/
+    ├── Core/          → GameManager                (Riley)
+    ├── Interactions/  → Bow, Arrow                 (Ahamed)
+    ├── Locomotion/    → TeleportPad                (Rokiatou)
+    ├── UI/            → HandednessPanel, Scoreboard (Rokiatou)
+    ├── Environment/   → Range, Target              (Ghita)
+    └── Systems/       → DebugOverlay, ArrowPool    (Ny)
+```
+
+Inside each `_Project/` folder, files are grouped by type: `Prefabs/`, `Scripts/`, `Materials/`, and `Models/`, `Audio/` or `Textures/` as needed. Each feature document in [`docs/features/`](docs/features/) includes a recommended file structure for that feature.
+
+### Sandbox scenes
+
+Each member builds and tests their features in their own sandbox scene, then shares the result as **prefabs** in their `_Project/` folder. Only the integrator assembles those prefabs in `Main.unity`, which is the only scene included in the build. This prevents merge conflicts on scene files.
+
+**Workflow:** build in your sandbox → turn it into a prefab → open a pull request → the integrator adds the prefab to `Main.unity`. Later changes to a prefab update `Main.unity` automatically.
+
+### Team rules
+
+1. Only edit your own sandbox scene. Only the integrator edits `Main.unity`.
+2. Share your work as prefabs in your `_Project/` folder.
+3. Don't edit someone else's prefab: use it, ask its owner, or create a Prefab Variant.
+4. Always commit `.meta` files together with their asset.
+5. One branch per task, merged into `main` through a pull request.
+
 ## Backlog
 
 Link: https://docs.google.com/spreadsheets/d/1Oo0zfx4uswTTy0x0BhZgoyRGSEZG6QcqcQnDa6j-dgI/edit?usp=sharing
@@ -51,6 +89,44 @@ Un simulateur de tir à l'arc en réalité virtuelle pour le Meta Quest 3, conç
 | 3. Locomotion, ergonomie et interfaces | Rokiatou |
 | 4. Environnements et systèmes | Ghita |
 | 5. Tests, compilations et performance | Ny |
+
+## Structure du projet
+
+```
+Assets/
+├── Scenes/
+│   ├── Main.unity                 ← le jeu final (Riley seulement)
+│   └── Sandbox/
+│       ├── Sandbox_Template.unity ← point de départ de chaque sandbox
+│       ├── Sandbox_Riley.unity
+│       ├── Sandbox_Ahamed.unity
+│       ├── Sandbox_Rokiatou.unity
+│       ├── Sandbox_Ghita.unity
+│       └── Sandbox_Ny.unity
+└── _Project/
+    ├── Core/          → GameManager                (Riley)
+    ├── Interactions/  → Bow, Arrow                 (Ahamed)
+    ├── Locomotion/    → TeleportPad                (Rokiatou)
+    ├── UI/            → HandednessPanel, Scoreboard (Rokiatou)
+    ├── Environment/   → Range, Target              (Ghita)
+    └── Systems/       → DebugOverlay, ArrowPool    (Ny)
+```
+
+Dans chaque dossier de `_Project/`, les fichiers sont regroupés par type : `Prefabs/`, `Scripts/`, `Materials/`, et au besoin `Models/`, `Audio/` ou `Textures/`. Chaque document de fonctionnalité dans [`docs/features/`](docs/features/) propose une structure de fichiers recommandée pour cette fonctionnalité.
+
+### Scènes sandbox
+
+Chaque membre développe et teste ses fonctionnalités dans sa propre scène sandbox, puis partage le résultat sous forme de **prefabs** dans son dossier `_Project/`. Seul l'intégrateur assemble ces prefabs dans `Main.unity`, la seule scène incluse dans le build. Cela évite les conflits de fusion sur les fichiers de scène.
+
+**Flux de travail :** développer dans sa sandbox → en faire un prefab → ouvrir une pull request → l'intégrateur ajoute le prefab à `Main.unity`. Les modifications ultérieures d'un prefab se répercutent automatiquement dans `Main.unity`.
+
+### Règles d'équipe
+
+1. Ne modifier que sa propre scène sandbox. Seul l'intégrateur modifie `Main.unity`.
+2. Partager son travail sous forme de prefabs dans son dossier `_Project/`.
+3. Ne pas modifier le prefab d'un autre membre : l'utiliser, demander à son responsable ou créer une Prefab Variant.
+4. Toujours committer les fichiers `.meta` avec leur asset.
+5. Une branche par tâche, fusionnée dans `main` au moyen d'une pull request.
 
 ## Backlog
 
