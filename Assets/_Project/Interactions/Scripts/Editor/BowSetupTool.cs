@@ -10,7 +10,7 @@ using UnityEngine.XR.Interaction.Toolkit.Interactables;
 /// </summary>
 public static class BowSetupTool
 {
-    const string Root = "Assets/Interactions";
+    const string Root = "Assets/_Project/Interactions";
     const string MaterialsFolder = Root + "/Materials";
     const string ArrowPrefabPath = Root + "/Prefabs/Arrow.prefab";
 

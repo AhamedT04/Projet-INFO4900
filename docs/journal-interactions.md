@@ -29,3 +29,18 @@ Ce journal répond à l'exigence de traçabilité du projet (usage de l'IA, déc
   - Problème : la flèche restait immobile au tir. Cause : elle se plantait dès sa création dans un collider proche (cube de test sur la ligne de tir, CharacterController du joueur). Solution : `ArrowLauncher` ignore les collisions flèche/arc et flèche/joueur; `Arrow` journalise l'objet touché pour faciliter le débogage.
   - Après correction : la flèche part, suit une trajectoire et atteint le cube. OK.
   - À tester sur Meta Quest 3 : geste réel à deux mains, intensité des vibrations.
+
+## 2026-10-16 — Tâche 006 : mise en ordre du prototype de l'arc
+
+- **Objectif :** intégrer le prototype à l'organisation du projet (tâche 009 de Riley) sans changer son fonctionnement.
+- **Récupération de `main` :** `git pull -X theirs origin main`. Seuls des fichiers des Samples XRI (importés des deux côtés) différaient; la version de `main` a été conservée. Aucun conflit sur les fichiers de l'arc.
+- **Déplacements (faits dans Unity pour conserver les références) :**
+  - `Assets/Interactions/{Materials,Prefabs,Scripts}` → `Assets/_Project/Interactions/`;
+  - `Test_Interactions.unity` → `Assets/Scenes/Sandbox/Sandbox_Ahamed.unity`;
+  - ancien dossier `Assets/Interactions/` et `.gitkeep` supprimés; journal déplacé de `Docs/` vers `docs/`.
+  - `BowSetupTool.cs` : chemin racine mis à jour vers `Assets/_Project/Interactions`.
+- **Nouveau prefab `Bow`** (`Assets/_Project/Interactions/Prefabs/Bow.prefab`) : poignée, branches, corde (`BowString`, `LineRenderer`), `XRGrabInteractable` (saisie par la poignée seulement), `ArrowLauncher` relié au prefab `Arrow`.
+- **Outil de test séparé :** `BowKeyboardTester` retiré de l'arc et placé sur un objet `BowTester` de la sandbox, qui pointe vers `StringHandle`. L'outil n'est donc pas inclus dans le prefab ni dans `Main.unity`.
+- **Problème rencontré :** `git rm` du `.gitkeep` a supprimé le dossier `_Project/Interactions` devenu vide, en laissant son `.meta` orphelin. Le dossier a été recréé avant d'ouvrir Unity pour conserver son GUID.
+- **Tests (éditeur, simulateur) :** saisie de l'arc OK; tir avec F OK; la flèche suit une trajectoire et se plante dans le cube (Console : `[Arrow] Plantée dans « Cube »`); aucune référence manquante.
+- **IA :** Claude (claude-opus-5-5) — guidage pour la fusion git, le déplacement des fichiers et la création du prefab.
