@@ -22,7 +22,7 @@ Ce journal répond à l'exigence de traçabilité du projet (usage de l'IA, déc
   - Détection de collision continue pendant le vol pour éviter qu'une flèche rapide traverse une cible.
   - Le collider de la corde est exclu de la liste de colliders de l'arc (sinon l'arc capte la saisie de la corde).
   - v1 : la flèche est créée au relâchement; l'encochage depuis le carquois viendra dans une version suivante.
-- **IA :** code initial généré par Claude (claude-opus-5-5) à partir des exigences du README; à vérifier, tester et expliquer.
+- **IA :** code initial généré par Claude (claude-opus-5-5) à partir des exigences du README.
 - **Tests (éditeur, XR Device Simulator) :**
   - Saisie de l'arc à une main : OK.
   - Tension de la corde à deux mains au simulateur : trop difficile à manipuler au clavier → ajout de `BowKeyboardTester` (maintenir F = tendre, relâcher = tirer), outil de test à retirer de la version finale.
