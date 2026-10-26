@@ -44,3 +44,11 @@ Ce journal répond à l'exigence de traçabilité du projet (usage de l'IA, déc
 - **Problème rencontré :** `git rm` du `.gitkeep` a supprimé le dossier `_Project/Interactions` devenu vide, en laissant son `.meta` orphelin. Le dossier a été recréé avant d'ouvrir Unity pour conserver son GUID.
 - **Tests (éditeur, simulateur) :** saisie de l'arc OK; tir avec F OK; la flèche suit une trajectoire et se plante dans le cube (Console : `[Arrow] Plantée dans « Cube »`); aucune référence manquante.
 - **IA :** Claude (claude-opus-5-5) — guidage pour la fusion git, le déplacement des fichiers et la création du prefab.
+
+## 2026-10-26 — Alignement sur le simulateur choisi par l'équipe
+
+- **Constat :** ma sandbox utilisait l'ancien sample « XR Device Simulator » (ajouté à la main dans la scène), alors que la tâche 009 utilise le « XR Interaction Simulator », ajouté automatiquement en mode Play. Ce sample représentait 103 des 136 fichiers de la PR #2, et les deux simulateurs pouvaient se lancer en même temps dans ma sandbox.
+- **Modification :** objet XR Device Simulator retiré de `Sandbox_Ahamed`, dossier du sample supprimé. Il n'était référencé nulle part ailleurs.
+- **Vérification :** la touche F de `BowKeyboardTester` n'est pas utilisée par le XR Interaction Simulator (vérifié dans ses fichiers d'actions).
+- **Tests (éditeur) :** le XR Interaction Simulator apparaît automatiquement en mode Play; saisie de l'arc OK; tir avec F OK, la flèche part et se plante. Les contrôles du simulateur sont un peu différents de l'ancien.
+- **Avertissement observé :** « Cannot throw a kinematic Rigidbody… » quand on lâche l'arc. Cause : le Rigidbody de l'arc est cinématique (pour qu'il flotte pendant les tests) alors que l'option *Throw On Detach* du `XRGrabInteractable` est active. À corriger plus tard : désactiver *Throw On Detach* dans le prefab `Bow` (un arc n'a pas besoin d'être lancé).
