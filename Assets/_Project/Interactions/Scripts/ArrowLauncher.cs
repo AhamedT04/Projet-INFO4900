@@ -27,8 +27,10 @@ public class ArrowLauncher : MonoBehaviour
             return;
 
         Vector3 direction = bowString.ShotDirection;
-        Arrow arrow = Instantiate(arrowPrefab, bowString.transform.position,
-                                  Quaternion.LookRotation(direction, transform.up));
+        Arrow arrow = SpawnArrow(bowString.transform.position,
+                                 Quaternion.LookRotation(direction, transform.up));
+        if (arrow == null)
+            return;
 
         // La flèche apparaît "dans" l'arc : on ignore les collisions avec lui pour qu'elle ne rebondisse pas dessus.
         // Idem avec le joueur (CharacterController du XR Origin) : à pleine tension, l'arrière
@@ -42,6 +44,29 @@ public class ArrowLauncher : MonoBehaviour
 
         // v = direction * vitesseMax * tension
         arrow.Launch(direction * maxSpeed * pull);
+    }
+
+    /// <summary>
+    /// Prend la flèche dans l'ArrowPool s'il y en a un dans la scène (évite Instantiate/Destroy sur Quest).
+    /// Sans pool (autres scènes), on instancie comme avant.
+    /// </summary>
+    Arrow SpawnArrow(Vector3 position, Quaternion rotation)
+    {
+        var pool = Archery.Systems.ArrowPool.Instance;
+        if (pool == null)
+            return Instantiate(arrowPrefab, position, rotation);
+
+        GameObject pooled = pool.Get(position, rotation);
+        if (pooled == null)
+            return null;
+
+        if (pooled.TryGetComponent(out Arrow arrow))
+            return arrow;
+
+        // Le prefab du pool n'est pas une flèche avec le script Arrow : on le rend et on retombe sur l'ancien comportement.
+        Debug.LogWarning("[ArrowLauncher] Le prefab de l'ArrowPool n'a pas de script Arrow : flèche instanciée à la place.", this);
+        pool.Release(pooled);
+        return Instantiate(arrowPrefab, position, rotation);
     }
 
     static void IgnoreCollisions(Collider[] a, Collider[] b)
