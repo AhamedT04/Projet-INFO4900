@@ -35,7 +35,9 @@ public class Arrow : MonoBehaviour
         body.linearVelocity = velocity;
         isFlying = true;
 
-        Destroy(gameObject, lifetime);
+        // Flèche venant de l'ArrowPool : c'est le pool qui la range (autoReturnDelay), on ne la détruit pas.
+        if (!TryGetComponent<Archery.Systems.PooledArrow>(out _))
+            Destroy(gameObject, lifetime);
     }
 
     void FixedUpdate()

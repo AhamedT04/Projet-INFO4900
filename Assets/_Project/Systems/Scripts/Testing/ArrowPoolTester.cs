@@ -106,8 +106,16 @@ namespace Archery.Systems
             Vector3 position = origin.position + origin.forward * 0.5f;
 
             GameObject arrow = p.Get(position, rotation);
-            if (arrow != null && arrow.TryGetComponent(out Rigidbody rb) && !rb.isKinematic)
-                rb.linearVelocity = rotation * Vector3.forward * launchSpeed;
+            if (arrow == null)
+                return;
+
+            Vector3 velocity = rotation * Vector3.forward * launchSpeed;
+
+            // La flèche d'Ahamed sort du pool en kinematic : c'est Launch() qui la libère (gravité, collisions...).
+            if (arrow.TryGetComponent(out Arrow arrowScript))
+                arrowScript.Launch(velocity);
+            else if (arrow.TryGetComponent(out Rigidbody rb) && !rb.isKinematic)
+                rb.linearVelocity = velocity; // prefab de test sans script Arrow
         }
     }
 }
