@@ -51,4 +51,11 @@ Ce journal répond à l'exigence de traçabilité du projet (usage de l'IA, déc
 - **Modification :** objet XR Device Simulator retiré de `Sandbox_Ahamed`, dossier du sample supprimé. Il n'était référencé nulle part ailleurs.
 - **Vérification :** la touche F de `BowKeyboardTester` n'est pas utilisée par le XR Interaction Simulator (vérifié dans ses fichiers d'actions).
 - **Tests (éditeur) :** le XR Interaction Simulator apparaît automatiquement en mode Play; saisie de l'arc OK; tir avec F OK, la flèche part et se plante. Les contrôles du simulateur sont un peu différents de l'ancien.
-- **Avertissement observé :** « Cannot throw a kinematic Rigidbody… » quand on lâche l'arc. Cause : le Rigidbody de l'arc est cinématique (pour qu'il flotte pendant les tests) alors que l'option *Throw On Detach* du `XRGrabInteractable` est active. À corriger plus tard : désactiver *Throw On Detach* dans le prefab `Bow` (un arc n'a pas besoin d'être lancé).
+
+
+## 2026-11-11 — Test d'intégration avec l'ArrowPool (Ny) et la téléportation (Rokiatou)
+
+- **Contexte :** la PR #4 (Ny) a ajouté l'`ArrowPool` et le `DebugOverlay` dans `_Project/Systems/`. Riley a branché l'arc dessus en modifiant `ArrowLauncher.cs` (nouvelle méthode `SpawnArrow()` : la flèche est prise dans le pool s'il y en a un dans la scène, sinon elle est instanciée comme avant) et `Arrow.cs` (une flèche du pool n'est plus détruite après `lifetime`, c'est le pool qui la récupère).
+- **Test dans `Sandbox_Ny`** (rig XR, arc, ArrowPool, DebugOverlay, TeleportPad) avec le XR Interaction Simulator : tir avec F OK, la flèche part du pool et se plante; DebugOverlay affiché avec F1; téléportation sur le pad (joystick avant, touche I) puis tir OK. Aucune erreur dans la Console.
+- **Test dans `Sandbox_Ahamed`** (sans ArrowPool) : l'arc instancie toujours ses flèches comme avant, tir OK.
+- **Correction :** *Throw On Detach* désactivé sur le `XRGrabInteractable` du prefab `Bow`. Le Rigidbody de l'arc est cinématique, Unity ne pouvait pas le « lancer » au relâchement et affichait l'avertissement « Cannot throw a kinematic Rigidbody… ». Un arc n'a pas besoin d'être lancé.
