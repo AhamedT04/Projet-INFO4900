@@ -78,6 +78,7 @@ Restart Unity after installing them.
 | Target Architectures | ARM64 only |
 | Graphics API | Vulkan |
 | XR Plug-in Management (Android) | OpenXR + Meta Quest feature group |
+| OpenXR interaction profiles (Android) | Oculus Touch Controller Profile, Meta Quest Touch Plus Controller Profile |
 | Scenes in build | `Scenes/Main` only |
 
 Check: **Project Settings → XR Plug-in Management → Project Validation** (Android tab) must show **0 issues**. Otherwise, click **Fix All**.
@@ -209,6 +210,7 @@ Redémarrer Unity après l'installation.
 | Target Architectures | ARM64 uniquement |
 | API graphique | Vulkan |
 | XR Plug-in Management (Android) | OpenXR + Meta Quest feature group |
+| OpenXR interaction profiles (Android) | Oculus Touch Controller Profile, Meta Quest Touch Plus Controller Profile |
 | Scènes du build | `Scenes/Main` uniquement |
 
 Vérification : **Project Settings → XR Plug-in Management → Project Validation** (onglet Android) doit afficher **0 problème**. Sinon, cliquer sur **Fix All**.
