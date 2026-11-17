@@ -24,7 +24,7 @@
 
 ## Mémoriser le choix
 
-Le choix doit pouvoir être lu par d'autres scripts (le carquois d'Ahamed, par exemple, pour savoir de quel côté le placer). Proposition : une petite classe statique dans `Core/`, sur le modèle de `ScoreEvents` :
+Le choix doit pouvoir être lu par d'autres scripts (le carquois d'Ahamed, par exemple, pour savoir de quel côté le placer). Le choix passe par une petite classe statique dans `Core/`, sur le modèle de `ScoreEvents`. Rokiatou crée ce fichier dans `Assets/_Project/Core/Scripts/HandPreference.cs` :
 
 ```csharp
 public enum DominantHand { Right, Left }
@@ -37,7 +37,7 @@ public static class HandPreference
 }
 ```
 
-Cette proposition doit être validée par Ahamed avant d'être codée.
+Le panneau appelle `HandPreference.Set(...)` quand on clique sur un bouton. Les autres scripts lisent `HandPreference.Current` ou s'abonnent à `HandPreference.Changed`. Ne pas changer les noms : le carquois (010) s'appuie dessus.
 
 ## Vérifier
 
