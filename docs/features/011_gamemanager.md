@@ -33,7 +33,7 @@ Créer `Assets/_Project/Core/Scripts/GameManager.cs` :
 - abonnement à `ScoreEvents.TargetHit` dans `OnEnable`, désabonnement dans `OnDisable` ;
 - le total de la manche et le nombre de flèches tirées.
 
-Pour compter les flèches tirées, `ArrowLauncher` doit signaler chaque tir. C'est le même responsable (Ahamed), on peut donc ajouter un événement côté arc sans toucher au travail des autres.
+Pour compter les flèches tirées, `ArrowLauncher` doit signaler chaque tir. L'arc et le GameManager sont tous les deux dans cette tâche : on ajoute un événement de tir dans `ArrowLauncher`, sans toucher au travail des autres.
 
 > **Point important :** un seul GameManager dans la scène. Il vit dans `Main.unity`, pas dans le prefab de l'arc ni dans le Range.
 
