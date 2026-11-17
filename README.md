@@ -210,7 +210,7 @@ Redémarrer Unity après l'installation.
 | Target Architectures | ARM64 uniquement |
 | API graphique | Vulkan |
 | XR Plug-in Management (Android) | OpenXR + Meta Quest feature group |
-| OpenXR interaction profiles (Android) | Oculus Touch Controller Profile, Meta Quest Touch Plus Controller Profile |
+| Profils de manettes OpenXR (Android) | Oculus Touch Controller Profile, Meta Quest Touch Plus Controller Profile |
 | Scènes du build | `Scenes/Main` uniquement |
 
 Vérification : **Project Settings → XR Plug-in Management → Project Validation** (onglet Android) doit afficher **0 problème**. Sinon, cliquer sur **Fix All**.
