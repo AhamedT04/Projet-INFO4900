@@ -907,7 +907,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ArrowLauncher
   bowString: {fileID: 4701125981762428589}
   arrowPrefab: {fileID: 7152950863571751447, guid: 5ad14e4897fae84fb808ceb6696c7769, type: 3}
-  maxSpeed: 40
+  maxSpeed: 60
   minPullToFire: 0.1
 --- !u!1 &5539841891595169374
 GameObject:
