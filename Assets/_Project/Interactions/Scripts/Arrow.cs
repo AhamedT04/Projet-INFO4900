@@ -19,6 +19,10 @@ public class Arrow : MonoBehaviour
     Rigidbody body;
     bool isFlying;
 
+    // Mesure de portée (diagnostic, issue #10) : point de départ et vitesse au tir.
+    Vector3 launchPosition;
+    float launchSpeed;
+
     void Awake()
     {
         body = GetComponent<Rigidbody>();
@@ -34,6 +38,8 @@ public class Arrow : MonoBehaviour
         body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
         body.linearVelocity = velocity;
         isFlying = true;
+        launchPosition = transform.position;
+        launchSpeed = velocity.magnitude;
 
         // Flèche venant de l'ArrowPool : c'est le pool qui la range (autoReturnDelay), on ne la détruit pas.
         if (!TryGetComponent<Archery.Systems.PooledArrow>(out _))
@@ -52,7 +58,12 @@ public class Arrow : MonoBehaviour
             return;
 
         isFlying = false;
-        Debug.Log($"[Arrow] Plantée dans « {collision.collider.name} »");
+        // Distance horizontale (au sol) entre le point de départ et l'impact : c'est la « portée ».
+        Vector3 impact = collision.GetContact(0).point;
+        Vector3 travel = impact - launchPosition;
+        float range = new Vector2(travel.x, travel.z).magnitude;
+        Debug.Log($"[Arrow] Plantée dans « {collision.collider.name} » à {range:F1} m " +
+                  $"(vitesse au départ {launchSpeed:F1} m/s, hauteur de départ {launchPosition.y:F2} m)");
         body.linearVelocity = Vector3.zero;
         body.angularVelocity = Vector3.zero;
         body.collisionDetectionMode = CollisionDetectionMode.Discrete;

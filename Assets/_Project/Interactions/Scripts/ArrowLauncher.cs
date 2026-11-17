@@ -43,7 +43,9 @@ public class ArrowLauncher : MonoBehaviour
             IgnoreCollisions(arrowColliders, playerRig.GetComponentsInChildren<Collider>());
 
         // v = direction * vitesseMax * tension
-        arrow.Launch(direction * maxSpeed * pull);
+        float speed = maxSpeed * pull;
+        Debug.Log($"[ArrowLauncher] Tir : tension {pull * 100f:F0} %, vitesse {speed:F1} m/s");
+        arrow.Launch(direction * speed);
     }
 
     /// <summary>
