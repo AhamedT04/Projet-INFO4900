@@ -91,6 +91,70 @@ Each member builds and tests their features in their own sandbox scene, then sha
 4. Always commit `.meta` files together with their asset.
 5. One branch per task, merged into `main` through a pull request.
 
+## Building for the Quest 3
+
+### 1. Required Unity modules
+In **Unity Hub → Installs → Unity 6000.6.0f1 → ⚙ → Add modules**, install:
+- **Android Build Support**
+- **OpenJDK**
+- **Android SDK & NDK Tools**
+
+Restart Unity after installing them.
+
+### 2. Project settings (already committed, nothing to change)
+| Setting | Value |
+| :--- | :--- |
+| Build profile | `Assets/Settings/Build Profiles/` → **Android** |
+| Scripting Backend | IL2CPP |
+| Target Architectures | ARM64 only |
+| Graphics API | Vulkan |
+| XR Plug-in Management (Android) | OpenXR + Meta Quest feature group |
+| OpenXR interaction profiles (Android) | Oculus Touch Controller Profile, Meta Quest Touch Plus Controller Profile |
+| Scenes in build | `Scenes/Main` only |
+
+Check: **Project Settings → XR Plug-in Management → Project Validation** (Android tab) must show **0 issues**. Otherwise, click **Fix All**.
+
+### 3. Build the APK
+1. Get the latest `main` and open the project.
+2. **File → Build Profiles** → select **Android** → **Switch Profile** if it is not *Active* (the first switch reimports assets and takes a few minutes).
+3. **Scene List**: only `Scenes/Main` is checked.
+4. Check **Development Build** for test builds (allows the Profiler).
+5. Click **Build** → choose the `Builds/` folder at the project root (ignored by Git) → name it `INFO4900_Archery_vX.Y.apk`.
+6. The first build takes 10 to 20 minutes. The result must be *Build completed with a result of 'Succeeded'*.
+
+The `..._BackUpThisFolder_ButDontShipItWithYourGame` folder created next to the APK is normal: never share it or commit it.
+
+### 4. Install on the headset
+**Once per headset:**
+1. Enable **Developer Mode**: Meta Horizon app (phone) → Devices → the headset → Headset settings → Developer Mode.
+2. Connect the headset with a **USB-C data cable**.
+3. Put the headset on and accept **Allow USB debugging** (check *Always allow*).
+
+**Install:**
+- Command line:
+  ```bash
+  adb devices                                   # must show: <serial>  device
+  adb install -r Builds/INFO4900_Archery_vX.Y.apk
+  ```
+- Or **SideQuest** / **Meta Quest Developer Hub**: drag and drop the APK.
+- Or directly from Unity: **Build Profiles → Run Device → Refresh** → select the Quest → **Build And Run**.
+
+**Launch:** in the headset, **Library → Unknown Sources → INFO4900 Archery**.
+
+**Linux:** if `adb devices` does not see the headset:
+```bash
+echo 'SUBSYSTEM=="usb", ATTR{idVendor}=="2833", MODE="0666", GROUP="plugdev"' | sudo tee /etc/udev/rules.d/51-android.rules
+sudo udevadm control --reload-rules && sudo udevadm trigger
+```
+
+### 5. Troubleshooting
+| Problem | Fix |
+| :--- | :--- |
+| No **Build** button, only *Switch Profile* | Activate the Android profile first |
+| "No Android module loaded" | Install the modules (step 1) |
+| `adb devices` shows `unauthorized` | Put the headset on and accept USB debugging |
+| Black screen at launch | Check Project Validation, and that OpenXR is enabled for Android |
+
 ## Backlog
 
 Tasks are on the [GitHub board](https://github.com/users/AhamedT04/projects/2). The old Google Sheets backlog is no longer used.
@@ -189,6 +253,70 @@ Chaque membre développe et teste ses fonctionnalités dans sa propre scène san
 3. Ne pas modifier le prefab d'un autre membre : l'utiliser, demander à son responsable ou créer une Prefab Variant.
 4. Toujours committer les fichiers `.meta` avec leur asset.
 5. Une branche par tâche, fusionnée dans `main` au moyen d'une pull request.
+
+## Compiler pour le Quest 3
+
+### 1. Modules Unity à installer
+Dans **Unity Hub → Installs → Unity 6000.6.0f1 → ⚙ → Add modules**, installer :
+- **Android Build Support**
+- **OpenJDK**
+- **Android SDK & NDK Tools**
+
+Redémarrer Unity après l'installation.
+
+### 2. Réglages du projet (déjà committés, rien à changer)
+| Réglage | Valeur |
+| :--- | :--- |
+| Profil de build | `Assets/Settings/Build Profiles/` → **Android** |
+| Scripting Backend | IL2CPP |
+| Target Architectures | ARM64 uniquement |
+| API graphique | Vulkan |
+| XR Plug-in Management (Android) | OpenXR + Meta Quest feature group |
+| Profils de manettes OpenXR (Android) | Oculus Touch Controller Profile, Meta Quest Touch Plus Controller Profile |
+| Scènes du build | `Scenes/Main` uniquement |
+
+Vérification : **Project Settings → XR Plug-in Management → Project Validation** (onglet Android) doit afficher **0 problème**. Sinon, cliquer sur **Fix All**.
+
+### 3. Générer l'APK
+1. Récupérer la dernière version de `main` et ouvrir le projet.
+2. **File → Build Profiles** → sélectionner **Android** → **Switch Profile** s'il n'est pas *Active* (le premier passage réimporte les assets, quelques minutes).
+3. **Scene List** : seule `Scenes/Main` est cochée.
+4. Cocher **Development Build** pour les builds de test (permet d'utiliser le Profiler).
+5. Cliquer sur **Build** → choisir le dossier `Builds/` à la racine du projet (ignoré par Git) → nommer le fichier `INFO4900_Archery_vX.Y.apk`.
+6. Le premier build prend 10 à 20 minutes. Le résultat doit être *Build completed with a result of 'Succeeded'*.
+
+Le dossier `..._BackUpThisFolder_ButDontShipItWithYourGame` créé à côté de l'APK est normal : ne jamais le partager ni le committer.
+
+### 4. Installer sur le casque
+**Une seule fois par casque :**
+1. Activer le **mode développeur** : appli Meta Horizon (téléphone) → Appareils → le casque → Paramètres du casque → Mode développeur.
+2. Brancher le casque avec un **câble USB-C data**.
+3. Mettre le casque et accepter **Autoriser le débogage USB** (cocher *Toujours autoriser*).
+
+**Installation :**
+- En ligne de commande :
+  ```bash
+  adb devices                                   # doit afficher : <numéro>  device
+  adb install -r Builds/INFO4900_Archery_vX.Y.apk
+  ```
+- Ou avec **SideQuest** / **Meta Quest Developer Hub** : glisser-déposer l'APK.
+- Ou directement depuis Unity : **Build Profiles → Run Device → Refresh** → choisir le Quest → **Build And Run**.
+
+**Lancement :** dans le casque, **Bibliothèque → Sources inconnues → INFO4900 Archery**.
+
+**Linux :** si `adb devices` ne voit pas le casque :
+```bash
+echo 'SUBSYSTEM=="usb", ATTR{idVendor}=="2833", MODE="0666", GROUP="plugdev"' | sudo tee /etc/udev/rules.d/51-android.rules
+sudo udevadm control --reload-rules && sudo udevadm trigger
+```
+
+### 5. Problèmes fréquents
+| Problème | Solution |
+| :--- | :--- |
+| Pas de bouton **Build**, seulement *Switch Profile* | Activer d'abord le profil Android |
+| « No Android module loaded » | Installer les modules (étape 1) |
+| `adb devices` affiche `unauthorized` | Mettre le casque et accepter le débogage USB |
+| Écran noir au lancement | Vérifier la Project Validation et qu'OpenXR est activé pour Android |
 
 ## Backlog
 
