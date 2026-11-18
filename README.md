@@ -16,18 +16,49 @@ A virtual reality archery simulator for the Meta Quest 3 designed to replicate g
 
 | Role | Member |
 | :--- | :--- |
-| 1. Project manager and integration | Riley |
+| 1. Project manager and integration | Ahamed |
 | 2. VR interactions | Ahamed |
 | 3. Locomotion, ergonomics and interfaces | Rokiatou |
 | 4. Environments and systems | Ghita |
 | 5. Testing, builds and performance | Ny |
+
+Riley set up the XR configuration, the project structure and feature docs 005 to 009, then left the course in mid-November. Ahamed took over project management and integration on top of VR interactions.
+
+## Technical choices
+
+| Topic | Choice | Why |
+| :--- | :--- | :--- |
+| Engine | Unity 6000.6.0f1, URP | Version required by the course, URP is lighter on the Quest |
+| XR | OpenXR + Meta Quest feature group, XR Interaction Toolkit 3.6.1 | Standard XR stack; XRI gives grab, sockets and teleportation out of the box |
+| Target | Meta Quest 3 (Android, IL2CPP, ARM64, Vulkan), 72 Hz | Headset required by the course |
+| Testing without headset | XR Interaction Simulator (keyboard and mouse) | Lets everyone test in the editor, Quest Link does not work on Linux |
+| Locomotion | Teleportation between shooting stations | Most comfortable option, no motion sickness |
+| Arrows | Physics with gravity and fixed drag, speed = max speed x draw | Realistic trajectory; the draw directly controls the distance |
+| Performance | Arrows recycled through an `ArrowPool` | Avoids creating and destroying objects at every shot |
+| Score | Static events in `ScoreEvents` | Targets, scoreboard and GameManager don't need to know each other |
+
+## Milestones
+
+| Milestone | Date | Expected result |
+| :--- | :--- | :--- |
+| 1. Scoping | Nov 17 | Concept, scenario, features, technical choices, roles, repository, task board |
+| 2. XR prototype | Nov 22 | Base environment, XR setup, locomotion, first interaction, first test on the Quest 3 |
+| 3. Main development | Nov 29 | Core features, complete interactions, integration, regular headset tests (feature freeze) |
+| 4. Integration and validation | Dec 3 | Bug fixes, 72 Hz, comfort, stability |
+| 5. Final version | Dec 6 | Final build, video, documentation, demo (submission Dec 7) |
+
+Milestones and tasks are tracked on GitHub: [task board](https://github.com/users/AhamedT04/projects/2) and [milestones](https://github.com/AhamedT04/Projet-INFO4900/milestones).
+
+## How we work
+
+Every task has an issue on the GitHub board. When it also has a feature doc in [`docs/features/`](docs/features/), the doc explains how to do the task, and the issue tracks who does it, by when, and where it stands. If in doubt about the content, the feature doc wins. Move your card on the board when you start, and write `Closes #N` in your pull request.
 
 ## Project structure
 
 ```
 Assets/
 ├── Scenes/
-│   ├── Main.unity                 ← the actual game (Riley only)
+│   ├── Main.unity                 ← the actual game (integrator only)
 │   └── Sandbox/
 │       ├── Sandbox_Template.unity ← starting point for every sandbox
 │       ├── Sandbox_Riley.unity
@@ -36,7 +67,7 @@ Assets/
 │       ├── Sandbox_Ghita.unity
 │       └── Sandbox_Ny.unity
 └── _Project/
-    ├── Core/          → GameManager                (Riley)
+    ├── Core/          → GameManager, ScoreEvents   (Ahamed)
     ├── Interactions/  → Bow, Arrow                 (Ahamed)
     ├── Locomotion/    → TeleportPad                (Rokiatou)
     ├── UI/            → HandednessPanel, Scoreboard (Rokiatou)
@@ -126,7 +157,7 @@ sudo udevadm control --reload-rules && sudo udevadm trigger
 
 ## Backlog
 
-Link: https://docs.google.com/spreadsheets/d/1Oo0zfx4uswTTy0x0BhZgoyRGSEZG6QcqcQnDa6j-dgI/edit?usp=sharing
+Tasks are on the [GitHub board](https://github.com/users/AhamedT04/projects/2). The old Google Sheets backlog is no longer used.
 
 ---
 
@@ -148,18 +179,49 @@ Un simulateur de tir à l'arc en réalité virtuelle pour le Meta Quest 3, conç
 
 | Rôle | Membre |
 | :--- | :--- |
-| 1. Gestion de projet et intégration | Riley |
+| 1. Gestion de projet et intégration | Ahamed |
 | 2. Interactions en RV | Ahamed |
 | 3. Locomotion, ergonomie et interfaces | Rokiatou |
 | 4. Environnements et systèmes | Ghita |
 | 5. Tests, compilations et performance | Ny |
+
+Riley a mis en place la configuration XR, la structure du projet et les fiches 005 à 009, puis a quitté le cours à la mi-novembre. Ahamed a repris la gestion de projet et l'intégration, en plus des interactions en RV.
+
+## Choix techniques
+
+| Sujet | Choix | Pourquoi |
+| :--- | :--- | :--- |
+| Moteur | Unity 6000.6.0f1, URP | Version demandée par le cours, URP est plus léger sur le Quest |
+| XR | OpenXR + groupe de fonctionnalités Meta Quest, XR Interaction Toolkit 3.6.1 | Pile XR standard ; XRI fournit la saisie, les sockets et la téléportation |
+| Cible | Meta Quest 3 (Android, IL2CPP, ARM64, Vulkan), 72 Hz | Casque exigé par le cours |
+| Tests sans casque | XR Interaction Simulator (clavier et souris) | Tout le monde peut tester dans l'éditeur, Quest Link ne marche pas sous Linux |
+| Locomotion | Téléportation entre les postes de tir | Le plus confortable, pas de nausée |
+| Flèches | Physique avec gravité et frottement fixe, vitesse = vitesse max x tension | Trajectoire réaliste ; la tension règle directement la distance |
+| Performance | Flèches recyclées par un `ArrowPool` | Évite de créer et détruire des objets à chaque tir |
+| Score | Événements statiques dans `ScoreEvents` | Les cibles, le tableau et le GameManager n'ont pas besoin de se connaître |
+
+## Jalons
+
+| Jalon | Date | Résultat attendu |
+| :--- | :--- | :--- |
+| 1. Cadrage | 17 nov. | Concept, scénario, fonctionnalités, choix techniques, rôles, dépôt, tableau de tâches |
+| 2. Prototype XR | 22 nov. | Environnement de base, configuration XR, locomotion, première interaction, premier test sur le Quest 3 |
+| 3. Développement principal | 29 nov. | Fonctionnalités centrales, interactions complètes, intégration, tests réguliers sur le casque (gel des fonctionnalités) |
+| 4. Intégration et validation | 3 déc. | Correction des bogues, 72 Hz, confort, stabilité |
+| 5. Version finale | 6 déc. | Build final, vidéo, documentation, démo (remise le 7 déc.) |
+
+Les jalons et les tâches sont suivis sur GitHub : [tableau des tâches](https://github.com/users/AhamedT04/projects/2) et [jalons](https://github.com/AhamedT04/Projet-INFO4900/milestones).
+
+## Comment on travaille
+
+Chaque tâche a une issue sur le tableau GitHub. Quand elle a aussi une fiche dans [`docs/features/`](docs/features/), c'est la fiche qui explique comment faire la tâche ; l'issue sert à suivre qui s'en occupe, pour quand et où on en est. En cas de doute sur le contenu, c'est la fiche qui compte. On déplace sa carte sur le tableau quand on commence, et on écrit `Closes #N` dans sa pull request.
 
 ## Structure du projet
 
 ```
 Assets/
 ├── Scenes/
-│   ├── Main.unity                 ← le jeu final (Riley seulement)
+│   ├── Main.unity                 ← le jeu final (intégrateur seulement)
 │   └── Sandbox/
 │       ├── Sandbox_Template.unity ← point de départ de chaque sandbox
 │       ├── Sandbox_Riley.unity
@@ -168,7 +230,7 @@ Assets/
 │       ├── Sandbox_Ghita.unity
 │       └── Sandbox_Ny.unity
 └── _Project/
-    ├── Core/          → GameManager                (Riley)
+    ├── Core/          → GameManager, ScoreEvents   (Ahamed)
     ├── Interactions/  → Bow, Arrow                 (Ahamed)
     ├── Locomotion/    → TeleportPad                (Rokiatou)
     ├── UI/            → HandednessPanel, Scoreboard (Rokiatou)
@@ -258,5 +320,5 @@ sudo udevadm control --reload-rules && sudo udevadm trigger
 
 ## Backlog
 
-Lien : https://docs.google.com/spreadsheets/d/1Oo0zfx4uswTTy0x0BhZgoyRGSEZG6QcqcQnDa6j-dgI/edit?usp=sharing
+Les tâches sont sur le [tableau GitHub](https://github.com/users/AhamedT04/projects/2). L'ancien backlog Google Sheets n'est plus utilisé.
 

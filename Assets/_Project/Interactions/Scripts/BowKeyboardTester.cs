@@ -11,6 +11,8 @@ public class BowKeyboardTester : MonoBehaviour
     [SerializeField] BowString bowString;
     [Tooltip("Temps (s) pour atteindre la tension maximale en maintenant la touche.")]
     [SerializeField] float timeToFullDraw = 1f;
+    [Tooltip("Tension maximale atteinte en maintenant F (0,25 / 0,5 / 0,75 / 1). Sert à remplir le tableau tension -> distance.")]
+    [SerializeField, Range(0.1f, 1f)] float maxTestPull = 1f;
 
     float pull;
 
@@ -24,7 +26,7 @@ public class BowKeyboardTester : MonoBehaviour
 
         if (keyboard.fKey.isPressed)
         {
-            pull = Mathf.Min(1f, pull + Time.deltaTime / timeToFullDraw);
+            pull = Mathf.Min(maxTestPull, pull + Time.deltaTime / timeToFullDraw);
             bowString.DebugSetPull(pull);
         }
         else if (keyboard.fKey.wasReleasedThisFrame)

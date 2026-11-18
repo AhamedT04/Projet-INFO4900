@@ -51,4 +51,47 @@ Ce journal répond à l'exigence de traçabilité du projet (usage de l'IA, déc
 - **Modification :** objet XR Device Simulator retiré de `Sandbox_Ahamed`, dossier du sample supprimé. Il n'était référencé nulle part ailleurs.
 - **Vérification :** la touche F de `BowKeyboardTester` n'est pas utilisée par le XR Interaction Simulator (vérifié dans ses fichiers d'actions).
 - **Tests (éditeur) :** le XR Interaction Simulator apparaît automatiquement en mode Play; saisie de l'arc OK; tir avec F OK, la flèche part et se plante. Les contrôles du simulateur sont un peu différents de l'ancien.
-- **Avertissement observé :** « Cannot throw a kinematic Rigidbody… » quand on lâche l'arc. Cause : le Rigidbody de l'arc est cinématique (pour qu'il flotte pendant les tests) alors que l'option *Throw On Detach* du `XRGrabInteractable` est active. À corriger plus tard : désactiver *Throw On Detach* dans le prefab `Bow` (un arc n'a pas besoin d'être lancé).
+
+
+## 2026-11-11 — Test d'intégration avec l'ArrowPool (Ny) et la téléportation (Rokiatou)
+
+- **Contexte :** la PR #4 (Ny) a ajouté l'`ArrowPool` et le `DebugOverlay` dans `_Project/Systems/`. Riley a branché l'arc dessus en modifiant `ArrowLauncher.cs` (nouvelle méthode `SpawnArrow()` : la flèche est prise dans le pool s'il y en a un dans la scène, sinon elle est instanciée comme avant) et `Arrow.cs` (une flèche du pool n'est plus détruite après `lifetime`, c'est le pool qui la récupère).
+- **Test dans `Sandbox_Ny`** (rig XR, arc, ArrowPool, DebugOverlay, TeleportPad) avec le XR Interaction Simulator : tir avec F OK, la flèche part du pool et se plante; DebugOverlay affiché avec F1; téléportation sur le pad (joystick avant, touche I) puis tir OK. Aucune erreur dans la Console.
+- **Test dans `Sandbox_Ahamed`** (sans ArrowPool) : l'arc instancie toujours ses flèches comme avant, tir OK.
+- **Correction :** *Throw On Detach* désactivé sur le `XRGrabInteractable` du prefab `Bow`. Le Rigidbody de l'arc est cinématique, Unity ne pouvait pas le « lancer » au relâchement et affichait l'avertissement « Cannot throw a kinematic Rigidbody… ». Un arc n'a pas besoin d'être lancé.
+
+## 2026-11-17 — Portée de la flèche et relation tension -> distance (issue #10)
+
+- **Problème signalé :** à pleine tension, la flèche retombait avant 20 m alors que la cible la plus loin est à 30 m. La professeure a aussi demandé de rendre visible que plus on tend la corde, plus la flèche va loin.
+- **Démarche :** avant de toucher aux valeurs, vérifier si c'est un bug ou un réglage. Calcul de la trajectoire (vitesse = vitesse max × tension, gravité, amortissement 0,1), puis mesures dans `Sandbox_Ahamed` pour comparer.
+- **Outils de mesure ajoutés :**
+  - `Arrow` affiche à l'impact la distance horizontale depuis le point de tir, la vitesse et la hauteur de départ;
+  - `ArrowLauncher` affiche la tension (%) et la vitesse au tir;
+  - `BowKeyboardTester` a un réglage `Max Test Pull` pour limiter la tension atteinte avec F.
+- **Problème trouvé dans la sandbox :** le sol était un Plane à l'échelle 1 (10 m × 10 m). Au-delà de 5 m, la flèche tombait dans le vide sans rien toucher. Sol agrandi à l'échelle 10 (100 m × 100 m).
+- **Mesures avec 40 m/s** (réglage d'origine), tir à l'horizontale :
+
+  | Tension | Vitesse | Distance mesurée | Distance calculée |
+  | --- | --- | --- | --- |
+  | 23 % | 9,2 m/s | 7,7 m | 7,7 m |
+  | 37 % | 14,7 m/s | 12,2 m | 12,4 m |
+  | 47 % | 18,8 m/s | 15,6 m | 15,8 m |
+  | 54 % | 21,5 m/s | 17,8 m | 18,1 m |
+  | 100 % | 40 m/s | 17,9 m (départ à 1,06 m) | 18,0 m |
+
+  Les séries à 23-54 % ont été tirées depuis environ 3,6 m de haut, la dernière depuis 1,06 m.
+- **Conclusion :** pas de bug. La physique donne ce que le calcul prévoit, à moins de 1 m près. La flèche retombait vite parce que 40 m/s est lent pour un arc (un arc classique tire autour de 55 à 65 m/s).
+- **Décision :** `maxSpeed` passé de 40 à 60 m/s dans le prefab `Bow`. L'amortissement (0,1) ne change pas.
+- **Mesures avec 60 m/s**, tir à l'horizontale depuis 1,10 m :
+
+  | Tension | Vitesse | Distance mesurée | Distance calculée |
+  | --- | --- | --- | --- |
+  | 23 % | 14,0 m/s | 6,4 m | 6,6 m |
+  | 42 % | 25,0 m/s | 11,4 m | 11,7 m |
+  | 57 % | 34,4 m/s | 15,7 m | 16,1 m |
+  | 80 % | 47,8 m/s | 21,8 m | 22,4 m |
+  | 100 % | 60 m/s | 27,3 m | 28,1 m |
+
+- **Ce que montre le tableau :** la distance augmente avec la tension, ce qui répond à la remarque de la professeure. Tiré à l'horizontale, la flèche touche le sol vers 27 m; pour atteindre la cible à 30 m, il faut viser un peu au-dessus (environ 2 à 3 degrés), comme avec un vrai arc. D'après le calcul, un tir à 3 degrés à pleine tension va à environ 50 m.
+- **Reste à faire :** confirmer sur le Quest 3 que le tir à 30 m se fait naturellement; afficher la tension pendant le tir (DebugOverlay de Ny ou couleur de la corde).
+- **IA :** Claude (claude-opus-5-5) — calcul de trajectoire, ajout des logs de mesure, rédaction de cette entrée. Les mesures ont été faites dans Unity par Ahamed.
