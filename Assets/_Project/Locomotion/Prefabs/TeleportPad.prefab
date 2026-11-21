@@ -14,7 +14,7 @@ GameObject:
   - component: {fileID: 2010667313237938695}
   - component: {fileID: 7708828624764824015}
   m_Layer: 0
-  m_Name: TeleportPad_01
+  m_Name: TeleportPad
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -189,7 +189,7 @@ MonoBehaviour:
   m_AutoFindParentInteractableInHierarchy: 0
   m_ParentInteractableObject: {fileID: 0}
   m_TeleportationProvider: {fileID: 0}
-  m_MatchOrientation: 0
+  m_MatchOrientation: 2
   m_MatchDirectionalInput: 0
   m_TeleportTrigger: 0
   m_FilterSelectionByHitNormal: 0
