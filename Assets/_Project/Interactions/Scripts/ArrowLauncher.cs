@@ -28,6 +28,9 @@ public class ArrowLauncher : MonoBehaviour
     /// <summary>Corde de cet arc (utilisée par le carquois pour encocher).</summary>
     public BowString String => bowString;
 
+    /// <summary>Prefab de flèche (utilisé par le carquois pour dessiner les flèches qu'il contient).</summary>
+    public Arrow ArrowPrefab => arrowPrefab;
+
     void OnEnable()  { if (bowString != null) bowString.Released += Fire; }
     void OnDisable() { if (bowString != null) bowString.Released -= Fire; }
 
@@ -62,6 +65,12 @@ public class ArrowLauncher : MonoBehaviour
             playerRig = FindAnyObjectByType<XROrigin>();
         if (playerRig != null)
             IgnoreCollisions(arrowColliders, playerRig.GetComponentsInChildren<Collider>());
+        // Le carquois est tout près du joueur : la flèche ne doit pas se planter dedans au départ.
+        foreach (var quiver in FindObjectsByType<Quiver>(FindObjectsSortMode.None))
+            IgnoreCollisions(arrowColliders, quiver.GetComponentsInChildren<Collider>());
+        // Le carquois est tout près du joueur : la flèche ne doit pas s'y planter au départ.
+        foreach (var quiver in FindObjectsByType<Quiver>(FindObjectsSortMode.None))
+            IgnoreCollisions(arrowColliders, quiver.GetComponentsInChildren<Collider>());
 
         // v = direction * vitesseMax * tension
         float speed = maxSpeed * pull;

@@ -95,3 +95,28 @@ Ce journal répond à l'exigence de traçabilité du projet (usage de l'IA, déc
 - **Ce que montre le tableau :** la distance augmente avec la tension, ce qui répond à la remarque de la professeure. Tiré à l'horizontale, la flèche touche le sol vers 27 m; pour atteindre la cible à 30 m, il faut viser un peu au-dessus (environ 2 à 3 degrés), comme avec un vrai arc. D'après le calcul, un tir à 3 degrés à pleine tension va à environ 50 m.
 - **Reste à faire :** confirmer sur le Quest 3 que le tir à 30 m se fait naturellement; afficher la tension pendant le tir (DebugOverlay de Ny ou couleur de la corde).
 - **IA :** Claude (claude-opus-5-5) — calcul de trajectoire, ajout des logs de mesure, rédaction de cette entrée. Les mesures ont été faites dans Unity par Ahamed.
+
+## 2026-11-22 — Carquois et encochage (tâche 010, issue #16)
+
+- **Objectif :** troisième interaction significative. Le joueur prend une flèche dans un carquois, l'encoche sur la corde, puis tire. Sans flèche encochée, la corde se tend mais rien ne part.
+- **Choix de conception :** la fiche 010 prévoyait une flèche saisissable (XR Grab Interactable) et un socket sur la corde. J'ai choisi plus simple, avec le même résultat pour le joueur :
+  - le carquois est un `XRSimpleInteractable` ; quand la main le saisit (grip), une flèche est prise dans l'`ArrowPool` et placée dans la main ;
+  - si la main arrive à moins de 12 cm de la corde avec le grip toujours appuyé, la flèche s'encoche et la sélection de la main passe du carquois à la corde (`XRInteractionManager.SelectExit` puis `SelectEnter`) : le joueur tend directement la corde sans relâcher le bouton ;
+  - au relâchement, `ArrowLauncher` tire la flèche encochée ; si le grip est lâché avant d'encocher, la flèche retourne au pool.
+  - Avantage : pas de réglages de socket ni d'interaction layers à maintenir, et la flèche ne peut pas être « attrapée » par erreur par l'autre main.
+- **Fichiers :**
+  - `Quiver.cs` (nouveau) et prefab `Quiver` (cylindre, 10 cm × 40 cm) ;
+  - `BowString` : flèche encochée (`Nock`, `TakeNockedArrow`), qui suit la corde quand on la tend ;
+  - `ArrowLauncher` : tire la flèche encochée ; réglages `Require Nocked Arrow` (coché = jeu normal) et `Log Shots` (logs de mesure, à décocher dans `Main`) ; ignore les collisions avec le carquois au départ ;
+  - `Arrow` : quand elle est tenue, ses colliders sont coupés et le pool ne peut pas la reprendre ; implémente `IPoolable` pour repartir propre à chaque sortie du pool ;
+  - `BowKeyboardTester` : encoche automatiquement une flèche quand on appuie sur F (case `Auto Nock`).
+- **Lien avec l'interface :** le carquois se place du côté de la main dominante choisie dans le panneau de Rokiatou (`HandPreference`, contrat validé le 17 nov.).
+- **Tests (éditeur, XR Interaction Simulator, `Sandbox_Ahamed`) :**
+  - touche F : la flèche apparaît sur la corde, recule avec elle, puis part. OK ;
+  - geste complet : grip à côté du carquois -> une flèche apparaît dans la main ; la main sur la corde -> la flèche s'encoche ; recul -> la corde se tend ; relâchement -> la flèche part. OK ;
+  - premier essai : le cylindre du carquois était à l'échelle 1 (1 m × 2 m) et la flèche s'y est plantée au départ. Corrigé : échelle réduite, et `ArrowLauncher` ignore les colliders du carquois.
+  - Aucune erreur rouge, sauf `DllNotFoundException: UnityOpenXR` (éditeur sous Linux, connue).
+- **Flèches visibles (ajout du 23 nov.) :** le carquois contient 6 flèches (une volée), dessinées dedans, pointe en bas, l'empennage dépasse de 30 cm. Une flèche disparaît quand on la prend et revient si le grip est lâché avant d'encocher. Vide, le carquois refuse de donner une flèche et se remplit seul après 3 s (`Auto Refill Delay`) ; quand le GameManager (011) existera, il appellera `Refill()` en début de manche. Ces flèches visibles sont de simples copies des maillages de la flèche (sans physique ni script), donc elles ne coûtent presque rien. Un Box Collider entoure aussi les empennages : on peut saisir une flèche par le haut, comme en vrai.
+- **Intégration dans `Main` :** un carquois sur chacun des 3 postes (enfant de `Station_N`, position 0,3 / 0,9 / 0, à hauteur de hanche) ; `Log Shots` décoché sur l'arc de `Main`.
+- **Reste à faire :** test du geste sur le Quest 3 (sensation de l'encochage, distance de 12 cm à ajuster si besoin).
+- **IA :** Claude (claude-opus-5-5) — conception du déroulé, code des scripts, rédaction de cette entrée. Tests dans Unity faits par Ahamed.
