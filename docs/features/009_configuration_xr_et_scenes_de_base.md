@@ -32,7 +32,7 @@ Dans le **Package Manager**, importer les exemples **Starter Assets** et **XR In
 
 Dans **Project Settings → XR Plug-in Management**, onglet **PC** : activer **OpenXR** et ajouter les profils de manettes du Quest (Oculus Touch et Meta Quest Touch Plus). Activer ensuite l'option qui ajoute automatiquement le simulateur XR en mode Play dans l'éditeur seulement, dans les réglages du XR Interaction Toolkit. Corriger ce que signale **Project Validation** pour le PC.
 
-> **Point important :** ne pas toucher à l'onglet **Android**. Cette configuration est confiée à Ny (tâche 008), qui commencera après que cette tâche aura été fusionnée.
+> **Point important :** ne pas toucher à l'onglet **Android**. Cette configuration est confiée à Rayann (tâche 008), qui commencera après que cette tâche aura été fusionnée.
 
 ## Créer la structure des dossiers
 
@@ -131,7 +131,7 @@ In the **Package Manager**, import the **Starter Assets** and **XR Interaction S
 
 In **Project Settings → XR Plug-in Management**, **PC** tab: enable **OpenXR** and add the Quest controller profiles (Oculus Touch and Meta Quest Touch Plus). Then, in the XR Interaction Toolkit settings, enable the option that automatically adds the XR simulator in Play mode, in the editor only. Fix whatever **Project Validation** reports for PC.
 
-> **Important:** don't touch the **Android** tab. That configuration is assigned to Ny (task 008), who will start once this task is merged.
+> **Important:** don't touch the **Android** tab. That configuration is assigned to Rayann (task 008), who will start once this task is merged.
 
 ## Create the folder structure
 

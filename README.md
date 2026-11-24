@@ -20,7 +20,7 @@ A virtual reality archery simulator for the Meta Quest 3 designed to replicate g
 | 2. VR interactions | Ahamed |
 | 3. Locomotion, ergonomics and interfaces | Rokiatou |
 | 4. Environments and systems | Ghita |
-| 5. Testing, builds and performance | Ny |
+| 5. Testing, builds and performance | Rayann |
 
 Riley set up the XR configuration, the project structure and feature docs 005 to 009, then left the course in mid-November. Ahamed took over project management and integration on top of VR interactions.
 
@@ -72,7 +72,7 @@ Assets/
     ├── Locomotion/    → TeleportPad                (Rokiatou)
     ├── UI/            → HandednessPanel, Scoreboard (Rokiatou)
     ├── Environment/   → Range, Target              (Ghita)
-    └── Systems/       → DebugOverlay, ArrowPool    (Ny)
+    └── Systems/       → DebugOverlay, ArrowPool    (Rayann)
 ```
 
 Inside each `_Project/` folder, files are grouped by type: `Prefabs/`, `Scripts/`, `Materials/`, and `Models/`, `Audio/` or `Textures/` as needed. Each feature document in [`docs/features/`](docs/features/) includes a recommended file structure for that feature.
@@ -183,7 +183,7 @@ Un simulateur de tir à l'arc en réalité virtuelle pour le Meta Quest 3, conç
 | 2. Interactions en RV | Ahamed |
 | 3. Locomotion, ergonomie et interfaces | Rokiatou |
 | 4. Environnements et systèmes | Ghita |
-| 5. Tests, compilations et performance | Ny |
+| 5. Tests, compilations et performance | Rayann |
 
 Riley a mis en place la configuration XR, la structure du projet et les fiches 005 à 009, puis a quitté le cours à la mi-novembre. Ahamed a repris la gestion de projet et l'intégration, en plus des interactions en RV.
 
@@ -235,7 +235,7 @@ Assets/
     ├── Locomotion/    → TeleportPad                (Rokiatou)
     ├── UI/            → HandednessPanel, Scoreboard (Rokiatou)
     ├── Environment/   → Range, Target              (Ghita)
-    └── Systems/       → DebugOverlay, ArrowPool    (Ny)
+    └── Systems/       → DebugOverlay, ArrowPool    (Rayann)
 ```
 
 Dans chaque dossier de `_Project/`, les fichiers sont regroupés par type : `Prefabs/`, `Scripts/`, `Materials/`, et au besoin `Models/`, `Audio/` ou `Textures/`. Chaque document de fonctionnalité dans [`docs/features/`](docs/features/) propose une structure de fichiers recommandée pour cette fonctionnalité.
