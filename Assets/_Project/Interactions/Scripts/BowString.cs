@@ -37,6 +37,60 @@ public class BowString : XRBaseInteractable
     /// <summary>Direction de tir : de la position tendue vers la position de repos.</summary>
     public Vector3 ShotDirection => (restPoint.position - fullDrawPoint.position).normalized;
 
+    /// <summary>Flèche encochée sur la corde (null s'il n'y en a pas). Tâche 010.</summary>
+    public Arrow NockedArrow
+    {
+        get
+        {
+            // Si le pool a repris la flèche entre-temps (recyclage), elle n'est plus sur la corde.
+            if (nockedArrow != null && (!nockedArrow.gameObject.activeInHierarchy || nockedArrow.transform.parent != transform))
+                nockedArrow = null;
+            return nockedArrow;
+        }
+        private set => nockedArrow = value;
+    }
+    Arrow nockedArrow;
+
+    /// <summary>
+    /// Encoche une flèche : elle se place sur la corde, pointée dans la direction de tir,
+    /// et suit la corde quand on la tend.
+    /// </summary>
+    public void Nock(Arrow arrow)
+    {
+        if (arrow == null)
+            return;
+
+        if (NockedArrow != null && NockedArrow != arrow)
+            ReturnArrow(NockedArrow); // une seule flèche à la fois
+
+        Transform bow = transform.parent != null ? transform.parent : transform;
+        arrow.SetHeld(true);
+        arrow.transform.SetPositionAndRotation(transform.position, Quaternion.LookRotation(ShotDirection, bow.up));
+        arrow.transform.SetParent(transform, true);
+        NockedArrow = arrow;
+    }
+
+    /// <summary>Retire la flèche encochée (pour la tirer) et la rend à l'appelant.</summary>
+    public Arrow TakeNockedArrow()
+    {
+        Arrow arrow = NockedArrow;
+        NockedArrow = null;
+        if (arrow != null)
+            arrow.transform.SetParent(null, true);
+        return arrow;
+    }
+
+    /// <summary>Range une flèche dans le pool (ou la détruit s'il n'y a pas de pool).</summary>
+    public static void ReturnArrow(Arrow arrow)
+    {
+        if (arrow == null)
+            return;
+        if (arrow.TryGetComponent(out Archery.Systems.PooledArrow pooled))
+            pooled.ReturnToPool();
+        else
+            Destroy(arrow.gameObject);
+    }
+
     float hapticTimer;
 
     protected override void Awake()

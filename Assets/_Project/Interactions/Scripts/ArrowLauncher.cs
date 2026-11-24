@@ -2,8 +2,9 @@ using Unity.XR.CoreUtils;
 using UnityEngine;
 
 /// <summary>
-/// Placé sur l'arc. Écoute la corde : au relâchement, crée une flèche à l'encoche
-/// et la lance dans la direction de tir, avec une vitesse proportionnelle à la tension.
+/// Placé sur l'arc. Écoute la corde : au relâchement, décoche la flèche encochée
+/// dans la direction de tir, avec une vitesse proportionnelle à la tension.
+/// Sans flèche encochée, rien ne part (tâche 010), sauf si « Require Nocked Arrow » est décoché.
 /// </summary>
 public class ArrowLauncher : MonoBehaviour
 {
@@ -11,28 +12,51 @@ public class ArrowLauncher : MonoBehaviour
     [SerializeField] Arrow arrowPrefab;
 
     [Tooltip("Vitesse de la flèche (m/s) à tension maximale.")]
-    [SerializeField] float maxSpeed = 40f;
+    [SerializeField] float maxSpeed = 60f;
 
-    [Tooltip("En dessous de cette tension, on ne tire pas (évite les tirs accidentels).")]
+    [Tooltip("En dessous de cette tension, on ne tire pas (évite les tirs accidentels). La flèche reste encochée.")]
     [SerializeField, Range(0f, 1f)] float minPullToFire = 0.1f;
 
+    [Tooltip("Coché : il faut une flèche encochée pour tirer (jeu normal). Décoché : une flèche est créée au relâchement, comme avant la tâche 010.")]
+    [SerializeField] bool requireNockedArrow = true;
+
+    [Tooltip("Affiche la tension, la vitesse et la distance de chaque tir dans la Console. À décocher dans Main.")]
+    [SerializeField] bool logShots = true;
+
     XROrigin playerRig;
+
+    /// <summary>Corde de cet arc (utilisée par le carquois pour encocher).</summary>
+    public BowString String => bowString;
+
+    /// <summary>Prefab de flèche (utilisé par le carquois pour dessiner les flèches qu'il contient).</summary>
+    public Arrow ArrowPrefab => arrowPrefab;
 
     void OnEnable()  { if (bowString != null) bowString.Released += Fire; }
     void OnDisable() { if (bowString != null) bowString.Released -= Fire; }
 
     void Fire(float pull)
     {
-        if (pull < minPullToFire || arrowPrefab == null)
-            return;
+        if (pull < minPullToFire)
+            return; // trop peu tendu : la flèche encochée reste en place
 
         Vector3 direction = bowString.ShotDirection;
-        Arrow arrow = SpawnArrow(bowString.transform.position,
-                                 Quaternion.LookRotation(direction, transform.up));
-        if (arrow == null)
-            return;
+        Vector3 position = bowString.transform.position;
+        Quaternion rotation = Quaternion.LookRotation(direction, transform.up);
 
-        // La flèche apparaît "dans" l'arc : on ignore les collisions avec lui pour qu'elle ne rebondisse pas dessus.
+        Arrow arrow = bowString.TakeNockedArrow();
+        if (arrow == null)
+        {
+            if (requireNockedArrow)
+                return; // corde tendue à vide : rien ne part
+            arrow = CreateArrow(position, rotation);
+            if (arrow == null)
+                return;
+        }
+
+        arrow.transform.SetPositionAndRotation(position, rotation);
+        arrow.SetHeld(false); // réactive ses colliders avant de régler les collisions ignorées
+
+        // La flèche part "dans" l'arc : on ignore les collisions avec lui pour qu'elle ne rebondisse pas dessus.
         // Idem avec le joueur (CharacterController du XR Origin) : à pleine tension, l'arrière
         // de la flèche est près du corps et elle se planterait dans le joueur lui-même.
         var arrowColliders = arrow.GetComponentsInChildren<Collider>();
@@ -41,22 +65,27 @@ public class ArrowLauncher : MonoBehaviour
             playerRig = FindAnyObjectByType<XROrigin>();
         if (playerRig != null)
             IgnoreCollisions(arrowColliders, playerRig.GetComponentsInChildren<Collider>());
+        // Le carquois est tout près du joueur : la flèche ne doit pas se planter dedans au départ.
+        foreach (var quiver in FindObjectsByType<Quiver>(FindObjectsSortMode.None))
+            IgnoreCollisions(arrowColliders, quiver.GetComponentsInChildren<Collider>());
 
         // v = direction * vitesseMax * tension
         float speed = maxSpeed * pull;
-        Debug.Log($"[ArrowLauncher] Tir : tension {pull * 100f:F0} %, vitesse {speed:F1} m/s");
+        if (logShots)
+            Debug.Log($"[ArrowLauncher] Tir : tension {pull * 100f:F0} %, vitesse {speed:F1} m/s");
+        arrow.LogImpact = logShots;
         arrow.Launch(direction * speed);
     }
 
     /// <summary>
-    /// Prend la flèche dans l'ArrowPool s'il y en a un dans la scène (évite Instantiate/Destroy sur Quest).
-    /// Sans pool (autres scènes), on instancie comme avant.
+    /// Fournit une flèche : prise dans l'ArrowPool s'il y en a un dans la scène (évite Instantiate/Destroy sur Quest),
+    /// sinon instanciée à partir du prefab. Utilisé par le carquois et par l'outil de test au clavier.
     /// </summary>
-    Arrow SpawnArrow(Vector3 position, Quaternion rotation)
+    public Arrow CreateArrow(Vector3 position, Quaternion rotation)
     {
         var pool = Archery.Systems.ArrowPool.Instance;
         if (pool == null)
-            return Instantiate(arrowPrefab, position, rotation);
+            return arrowPrefab != null ? Instantiate(arrowPrefab, position, rotation) : null;
 
         GameObject pooled = pool.Get(position, rotation);
         if (pooled == null)
@@ -68,7 +97,7 @@ public class ArrowLauncher : MonoBehaviour
         // Le prefab du pool n'est pas une flèche avec le script Arrow : on le rend et on retombe sur l'ancien comportement.
         Debug.LogWarning("[ArrowLauncher] Le prefab de l'ArrowPool n'a pas de script Arrow : flèche instanciée à la place.", this);
         pool.Release(pooled);
-        return Instantiate(arrowPrefab, position, rotation);
+        return arrowPrefab != null ? Instantiate(arrowPrefab, position, rotation) : null;
     }
 
     static void IgnoreCollisions(Collider[] a, Collider[] b)
