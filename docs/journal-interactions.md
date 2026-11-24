@@ -53,9 +53,9 @@ Ce journal répond à l'exigence de traçabilité du projet (usage de l'IA, déc
 - **Tests (éditeur) :** le XR Interaction Simulator apparaît automatiquement en mode Play; saisie de l'arc OK; tir avec F OK, la flèche part et se plante. Les contrôles du simulateur sont un peu différents de l'ancien.
 
 
-## 2026-11-11 — Test d'intégration avec l'ArrowPool (Ny) et la téléportation (Rokiatou)
+## 2026-11-11 — Test d'intégration avec l'ArrowPool (Rayann) et la téléportation (Rokiatou)
 
-- **Contexte :** la PR #4 (Ny) a ajouté l'`ArrowPool` et le `DebugOverlay` dans `_Project/Systems/`. Riley a branché l'arc dessus en modifiant `ArrowLauncher.cs` (nouvelle méthode `SpawnArrow()` : la flèche est prise dans le pool s'il y en a un dans la scène, sinon elle est instanciée comme avant) et `Arrow.cs` (une flèche du pool n'est plus détruite après `lifetime`, c'est le pool qui la récupère).
+- **Contexte :** la PR #4 (Rayann) a ajouté l'`ArrowPool` et le `DebugOverlay` dans `_Project/Systems/`. Riley a branché l'arc dessus en modifiant `ArrowLauncher.cs` (nouvelle méthode `SpawnArrow()` : la flèche est prise dans le pool s'il y en a un dans la scène, sinon elle est instanciée comme avant) et `Arrow.cs` (une flèche du pool n'est plus détruite après `lifetime`, c'est le pool qui la récupère).
 - **Test dans `Sandbox_Ny`** (rig XR, arc, ArrowPool, DebugOverlay, TeleportPad) avec le XR Interaction Simulator : tir avec F OK, la flèche part du pool et se plante; DebugOverlay affiché avec F1; téléportation sur le pad (joystick avant, touche I) puis tir OK. Aucune erreur dans la Console.
 - **Test dans `Sandbox_Ahamed`** (sans ArrowPool) : l'arc instancie toujours ses flèches comme avant, tir OK.
 - **Correction :** *Throw On Detach* désactivé sur le `XRGrabInteractable` du prefab `Bow`. Le Rigidbody de l'arc est cinématique, Unity ne pouvait pas le « lancer » au relâchement et affichait l'avertissement « Cannot throw a kinematic Rigidbody… ». Un arc n'a pas besoin d'être lancé.
@@ -93,7 +93,7 @@ Ce journal répond à l'exigence de traçabilité du projet (usage de l'IA, déc
   | 100 % | 60 m/s | 27,3 m | 28,1 m |
 
 - **Ce que montre le tableau :** la distance augmente avec la tension, ce qui répond à la remarque de la professeure. Tiré à l'horizontale, la flèche touche le sol vers 27 m; pour atteindre la cible à 30 m, il faut viser un peu au-dessus (environ 2 à 3 degrés), comme avec un vrai arc. D'après le calcul, un tir à 3 degrés à pleine tension va à environ 50 m.
-- **Reste à faire :** confirmer sur le Quest 3 que le tir à 30 m se fait naturellement; afficher la tension pendant le tir (DebugOverlay de Ny ou couleur de la corde).
+- **Reste à faire :** confirmer sur le Quest 3 que le tir à 30 m se fait naturellement; afficher la tension pendant le tir (DebugOverlay de Rayann ou couleur de la corde).
 - **IA :** Claude (claude-opus-5-5) — calcul de trajectoire, ajout des logs de mesure, rédaction de cette entrée. Les mesures ont été faites dans Unity par Ahamed.
 
 ## 2026-11-22 — Carquois et encochage (tâche 010, issue #16)
@@ -120,3 +120,13 @@ Ce journal répond à l'exigence de traçabilité du projet (usage de l'IA, déc
 - **Intégration dans `Main` :** un carquois sur chacun des 3 postes (enfant de `Station_N`, position 0,3 / 0,9 / 0, à hauteur de hanche) ; `Log Shots` décoché sur l'arc de `Main`.
 - **Reste à faire :** test du geste sur le Quest 3 (sensation de l'encochage, distance de 12 cm à ajuster si besoin).
 - **IA :** Claude (claude-opus-5-5) — conception du déroulé, code des scripts, rédaction de cette entrée. Tests dans Unity faits par Ahamed.
+
+## Gestion de projet assistée par IA (depuis le 17 nov.)
+
+En plus du code (entrées ci-dessus), j'ai utilisé l'IA pour mon rôle de chef de projet et d'intégrateur.
+
+- **Outil :** Claude (Anthropic, modèle claude-opus-5-5), dans l'application Claude.
+- **Utilisations :** rédaction des fiches 010 à 014 et du README à partir de mes consignes ; découpage du travail en jalons et en issues sur GitHub ; relecture des PR de l'équipe avant leur fusion ; brouillons de messages à l'équipe ; vérification de l'état du projet par rapport à l'énoncé.
+- **Mes décisions :** la répartition du travail, l'ordre des tâches, les choix techniques (vitesse de 60 m/s, fonctionnement du carquois, contrats `ScoreEvents` et `HandPreference`) et les fusions.
+- **Vérification :** tout ce qui touche au projet Unity a été testé dans l'éditeur avant d'être commité (sandbox, puis `Main`), puis sur le casque pour les builds.
+- **Erreur corrigée :** la première version de la fiche 012 plaçait le script de score sur un objet sans collider, qui n'aurait jamais reçu les collisions. Corrigée le 24 nov.

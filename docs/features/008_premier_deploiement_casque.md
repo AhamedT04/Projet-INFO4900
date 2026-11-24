@@ -1,6 +1,6 @@
 # 008 – Premier déploiement sur le casque
 
-**Responsable :** Ny
+**Responsable :** Rayann
 
 **Objectif :** Déployer la scène principale (`Main.unity`) sur le Meta Quest 3, pour apprendre et mettre en place le processus de build qui servira pendant tout le projet.
 

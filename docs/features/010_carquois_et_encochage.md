@@ -4,7 +4,7 @@
 
 **Objectif :** Rendre le tir réaliste et en faire la 3e interaction significative du projet : le joueur prend une flèche dans un carquois, l'encoche sur la corde, puis tire. Sans flèche encochée, la corde peut être tendue mais rien ne part.
 
-**Avant de commencer :** `ScoreEvents` et ces fiches doivent être fusionnés dans `main`, ainsi que l'ArrowPool de Ny (déjà fait, PR #4). Le diagnostic de portée (issue #10) doit être terminé, pour ne pas mélanger deux problèmes.
+**Avant de commencer :** `ScoreEvents` et ces fiches doivent être fusionnés dans `main`, ainsi que l'ArrowPool de Rayann (déjà fait, PR #4). Le diagnostic de portée (issue #10) doit être terminé, pour ne pas mélanger deux problèmes.
 
 ---
 
