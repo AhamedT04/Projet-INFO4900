@@ -68,9 +68,6 @@ public class ArrowLauncher : MonoBehaviour
         // Le carquois est tout près du joueur : la flèche ne doit pas se planter dedans au départ.
         foreach (var quiver in FindObjectsByType<Quiver>(FindObjectsSortMode.None))
             IgnoreCollisions(arrowColliders, quiver.GetComponentsInChildren<Collider>());
-        // Le carquois est tout près du joueur : la flèche ne doit pas s'y planter au départ.
-        foreach (var quiver in FindObjectsByType<Quiver>(FindObjectsSortMode.None))
-            IgnoreCollisions(arrowColliders, quiver.GetComponentsInChildren<Collider>());
 
         // v = direction * vitesseMax * tension
         float speed = maxSpeed * pull;
