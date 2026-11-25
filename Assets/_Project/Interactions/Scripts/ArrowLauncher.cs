@@ -25,6 +25,16 @@ public class ArrowLauncher : MonoBehaviour
 
     XROrigin playerRig;
 
+    /// <summary>Une flèche vient de partir (flèche, tension 0..1). Écouté par le GameManager pour compter les tirs.</summary>
+    public static event System.Action<Arrow, float> Fired;
+
+    /// <summary>Faux pendant la fin de manche : la corde se tend, mais rien ne part (la flèche reste encochée).</summary>
+    public bool CanFire { get; set; } = true;
+
+    // Le rechargement de domaine est désactivé dans l'éditeur : on vide l'événement statique à chaque Play.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetStatics() => Fired = null;
+
     /// <summary>Corde de cet arc (utilisée par le carquois pour encocher).</summary>
     public BowString String => bowString;
 
@@ -36,8 +46,8 @@ public class ArrowLauncher : MonoBehaviour
 
     void Fire(float pull)
     {
-        if (pull < minPullToFire)
-            return; // trop peu tendu : la flèche encochée reste en place
+        if (!CanFire || pull < minPullToFire)
+            return; // fin de manche ou trop peu tendu : la flèche encochée reste en place
 
         Vector3 direction = bowString.ShotDirection;
         Vector3 position = bowString.transform.position;
@@ -75,6 +85,7 @@ public class ArrowLauncher : MonoBehaviour
             Debug.Log($"[ArrowLauncher] Tir : tension {pull * 100f:F0} %, vitesse {speed:F1} m/s");
         arrow.LogImpact = logShots;
         arrow.Launch(direction * speed);
+        Fired?.Invoke(arrow, pull);
     }
 
     /// <summary>

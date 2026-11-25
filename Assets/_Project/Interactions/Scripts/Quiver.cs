@@ -54,6 +54,19 @@ public class Quiver : MonoBehaviour
     /// <summary>Appelé quand le nombre de flèches change (pour une interface, un son…).</summary>
     public event Action<int> RemainingChanged;
 
+    /// <summary>Remplissage automatique quand il est vide. Le GameManager le coupe pendant une partie.</summary>
+    public bool AutoRefill { get; set; } = true;
+
+    /// <summary>Fin de manche : le carquois refuse de donner une flèche.</summary>
+    public bool Locked { get; set; }
+
+    /// <summary>Tous les carquois actifs de la scène (utilisé par le GameManager).</summary>
+    public static readonly List<Quiver> All = new List<Quiver>();
+
+    // Le rechargement de domaine est désactivé dans l'éditeur : on vide la liste statique à chaque Play.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetStatics() => All.Clear();
+
     XRSimpleInteractable interactable;
     IXRSelectInteractor hand;   // main qui tient le carquois (grip appuyé)
     Arrow heldArrow;            // flèche dans cette main
@@ -83,6 +96,7 @@ public class Quiver : MonoBehaviour
         interactable.selectExited.AddListener(OnLetGo);
         HandPreference.Changed += ApplySide;
         ApplySide(HandPreference.Current);
+        All.Add(this);
     }
 
     void OnDisable()
@@ -90,14 +104,22 @@ public class Quiver : MonoBehaviour
         interactable.selectEntered.RemoveListener(OnGrab);
         interactable.selectExited.RemoveListener(OnLetGo);
         HandPreference.Changed -= ApplySide;
+        All.Remove(this);
         PutArrowBack();
         hand = null;
     }
 
-    /// <summary>Remplit le carquois (nouvelle manche).</summary>
+    /// <summary>Remplit le carquois (nouvelle manche). Une flèche tenue en main compte déjà comme sortie.</summary>
     public void Refill()
     {
-        SetRemaining(capacity);
+        SetRemaining(capacity - (heldArrow != null ? 1 : 0));
+    }
+
+    /// <summary>Annule une prise en cours : la flèche retourne dans le carquois et la main est libérée.</summary>
+    public void CancelHold()
+    {
+        PutArrowBack();
+        ReleaseHand();
     }
 
     void OnGrab(SelectEnterEventArgs args) => hand = args.interactorObject;
@@ -113,7 +135,7 @@ public class Quiver : MonoBehaviour
     void Update()
     {
         // Carquois vide : remplissage automatique après le délai (si activé).
-        if (Remaining == 0 && autoRefillDelay > 0f && heldArrow == null)
+        if (Remaining == 0 && AutoRefill && autoRefillDelay > 0f && heldArrow == null)
         {
             if (emptySince < 0f)
                 emptySince = Time.time;
@@ -129,7 +151,7 @@ public class Quiver : MonoBehaviour
         // 1. Main qui vient de saisir le carquois : on lui donne une flèche (ou on refuse : trop loin, ou carquois vide).
         if (heldArrow == null)
         {
-            if (Remaining == 0 || Vector3.Distance(handTransform.position, transform.position) > maxGrabDistance)
+            if (Locked || Remaining == 0 || Vector3.Distance(handTransform.position, transform.position) > maxGrabDistance)
             {
                 ReleaseHand();
                 return;
@@ -140,7 +162,8 @@ public class Quiver : MonoBehaviour
 
         // 2. Main proche de la corde : on encoche et la main attrape la corde à la place du carquois.
         BowString bowString = bow != null ? bow.String : null;
-        if (bowString != null && !bowString.isSelected &&
+        // On n'encoche que sur un arc tenu par l'autre main (pas sur un arc posé ou qui flotte).
+        if (bowString != null && !bowString.isSelected && bowString.IsBowHeld &&
             Vector3.Distance(handTransform.position, bowString.transform.position) <= nockDistance)
         {
             NockOnString(bowString);
@@ -183,11 +206,15 @@ public class Quiver : MonoBehaviour
         transferring = true;
         manager.SelectExit(nockingHand, (IXRSelectInteractable)interactable);
         transferring = false;
-
         hand = null;
-        heldArrow = null;
 
-        bowString.Nock(arrow);
+        if (bowString.NockedArrow != null)
+            PutArrowBack();        // une flèche est déjà encochée : on la garde et celle de la main retourne au carquois
+        else
+        {
+            heldArrow = null;
+            bowString.Nock(arrow);
+        }
         // Le grip est toujours appuyé : la même main tient maintenant la corde et peut la tendre.
         manager.SelectEnter(nockingHand, (IXRSelectInteractable)bowString);
     }

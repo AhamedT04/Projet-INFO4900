@@ -134,6 +134,14 @@ public class Arrow : MonoBehaviour, IPoolable
     {
         isFlying = false;
         IsHeld = false;
+        // Rangée en plein vol (réinitialisation) : on remet la physique au repos.
+        if (!body.isKinematic)
+        {
+            body.linearVelocity = Vector3.zero;
+            body.angularVelocity = Vector3.zero;
+        }
+        body.collisionDetectionMode = CollisionDetectionMode.Discrete;
+        body.isKinematic = true;
         foreach (var c in colliders)
             c.enabled = true;
     }
