@@ -92,6 +92,15 @@ public class BowString : XRBaseInteractable
     }
 
     float hapticTimer;
+    XRGrabInteractable bowGrab; // la poignée de l'arc (parent) : la corde ne se tend que si l'arc est tenu
+
+    [Header("Règle des deux mains")]
+    [Tooltip("Coché (jeu normal) : la corde ne se prend que si l'arc est tenu par l'autre main. " +
+             "Décocher seulement pour tester au simulateur, où tenir l'arc et la corde en même temps est difficile.")]
+    [SerializeField] bool requireBowHeld = true;
+
+    /// <summary>Vrai si l'arc est tenu par une main (ou si la règle est désactivée pour les tests).</summary>
+    public bool IsBowHeld => !requireBowHeld || bowGrab == null || bowGrab.isSelected;
 
     protected override void Awake()
     {
@@ -107,8 +116,20 @@ public class BowString : XRBaseInteractable
                     bow.colliders.Add(c);
         }
 
+        bowGrab = bow as XRGrabInteractable;
         base.Awake();
     }
+
+    /// <summary>
+    /// La corde ne peut être prise que si l'arc est tenu, et par l'AUTRE main.
+    /// XRI réévalue cette condition à chaque image : lâcher l'arc libère aussi la corde.
+    /// </summary>
+    public override bool IsSelectableBy(IXRSelectInteractor interactor) =>
+        base.IsSelectableBy(interactor) &&
+        (!requireBowHeld || bowGrab == null || (bowGrab.isSelected && !bowGrab.interactorsSelecting.Contains(interactor)));
+
+    /// <summary>Retire la flèche encochée sans la tirer et la range (réinitialisation de partie).</summary>
+    public void ClearNock() => ReturnArrow(TakeNockedArrow());
 
     public override void ProcessInteractable(XRInteractionUpdateOrder.UpdatePhase updatePhase)
     {
@@ -149,6 +170,14 @@ public class BowString : XRBaseInteractable
     protected override void OnSelectExited(SelectExitEventArgs args)
     {
         base.OnSelectExited(args);
+
+        // Sélection annulée (perte de suivi, code) ou arc lâché pendant la tension : on ne tire pas.
+        if (args.isCanceled || !IsBowHeld)
+        {
+            PullAmount = 0f;
+            transform.position = restPoint.position;
+            return;
+        }
 
         if (PullAmount > 0.01f && args.interactorObject is XRBaseInputInteractor controller)
             controller.SendHapticImpulse(releaseAmplitude * PullAmount, 0.1f);
