@@ -280,3 +280,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Arrow
   airDrag: 0.1
   lifetime: 20
+  trailMaterial: {fileID: 2100000, guid: 1a7c9f540d593595eb7071edd790a77e, type: 2}
+  tipDistance: 0.75
+  penetration: 0.08
+  addFletching: 1

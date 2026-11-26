@@ -153,6 +153,16 @@ Ce journal répond à l'exigence de traçabilité du projet (usage de l'IA, déc
 - **Tests (éditeur, XR Interaction Simulator, `Main`) :** tir complet : la flèche vole sans à-coups ; la corde ne s'attrape plus de loin avec le rayon, et on peut reculer en tendant sans la lâcher ; Fixed Timestep à 0,0139 s ; aucune erreur rouge. Les vibrations ne se testent qu'au casque : à faire avec Rayann.
 - **IA :** Claude (claude-opus-5-5) — code des crans, du choc et de la distance de prise, rédaction de cette entrée. Tests et réglages faits par Ahamed.
 
+## 2026-11-25 — La flèche : traînée, flèche plantée dans son axe, empennage
+
+- **Objectif :** mieux voir la flèche, du départ jusqu'à la cible à 30 m, et qu'elle ressemble à une vraie flèche une fois plantée.
+- **Traînée :** une fine traînée blanche (`TrailRenderer`, 0,2 s, 1,2 cm de large qui s'affine) suit la flèche en vol. Elle s'arrête à l'impact et repart propre quand la flèche ressort du pool. Matériau `Trail_Mat` (URP Particles Unlit, additif).
+- **Flèche plantée dans son axe :** avant, la flèche s'arrêtait net à la surface, dans l'orientation qu'elle avait à cet instant. Maintenant, elle reste dans la direction d'arrivée (vitesse mémorisée juste avant le choc), la pointe enfoncée de 8 cm. Une flèche tirée en cloche se plante donc inclinée, comme en vrai.
+- **Empennage :** 3 ailettes fines à 120° près de l'encoche, sans collider (purement visuel), du même matériau que la pointe.
+- **Fichiers :** `Arrow.cs` (réglages dans une section « Rendu » : matériau de traînée, longueur de la flèche, pénétration, empennage), prefab `Arrow`, `Trail_Mat`.
+- **Tests (éditeur, XR Interaction Simulator, `Main`) :** la traînée suit la flèche et s'arrête à l'impact ; la flèche plantée garde sa direction d'arrivée, la pointe enfoncée ; les 3 ailettes sont visibles (carquois et flèches plantées) ; après « Rejouer », pas de vieille traînée. Aucune erreur rouge.
+- **IA :** Claude (claude-opus-5-5) — code de la traînée, du placement à l'impact et de l'empennage, rédaction de cette entrée. Tests faits par Ahamed.
+
 ## Gestion de projet assistée par IA (depuis le 17 nov.)
 
 En plus du code (entrées ci-dessus), j'ai utilisé l'IA pour mon rôle de chef de projet et d'intégrateur.
