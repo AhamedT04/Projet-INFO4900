@@ -19,6 +19,16 @@ public class Arrow : MonoBehaviour, IPoolable
     [Tooltip("Durée de vie en secondes avant de disparaître (évite d'accumuler les flèches).")]
     [SerializeField] float lifetime = 20f;
 
+    [Header("Rendu")]
+    [Tooltip("Matériau de la traînée en vol (URP Unlit, transparent). Vide = pas de traînée.")]
+    [SerializeField] Material trailMaterial;
+    [Tooltip("Distance entre l'arrière de la flèche (encoche) et la pointe (m).")]
+    [SerializeField] float tipDistance = 0.75f;
+    [Tooltip("Profondeur à laquelle la pointe s'enfonce dans ce qu'elle touche (m).")]
+    [SerializeField] float penetration = 0.08f;
+    [Tooltip("Ajoute 3 ailettes (empennage) à l'arrière de la flèche.")]
+    [SerializeField] bool addFletching = true;
+
     /// <summary>Affiche la distance à l'impact dans la Console (réglé par l'ArrowLauncher).</summary>
     public bool LogImpact { get; set; } = true;
 
@@ -26,6 +36,8 @@ public class Arrow : MonoBehaviour, IPoolable
     public bool IsHeld { get; private set; }
 
     Rigidbody body;
+    TrailRenderer trail;
+    Vector3 lastVelocity;   // vitesse juste avant l'impact (pour planter la flèche dans son axe)
     Collider[] colliders;
     PooledArrow pooled;
     bool isFlying;
@@ -40,6 +52,49 @@ public class Arrow : MonoBehaviour, IPoolable
         body.isKinematic = true; // immobile tant qu'elle n'est pas tirée
         colliders = GetComponentsInChildren<Collider>(true);
         pooled = GetComponent<PooledArrow>();
+        if (addFletching)
+            BuildFletching();
+        if (trailMaterial != null)
+            BuildTrail();
+    }
+
+    /// <summary>Trois ailettes fines à 120° près de l'encoche, sans collider (purement visuel).</summary>
+    void BuildFletching()
+    {
+        var tip = transform.Find("Tip");
+        Material material = tip != null && tip.TryGetComponent(out Renderer r) ? r.sharedMaterial : null;
+        for (int i = 0; i < 3; i++)
+        {
+            var fin = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            fin.name = "Ailette_" + (i + 1);
+            DestroyImmediate(fin.GetComponent<Collider>());
+            fin.transform.SetParent(transform, false);
+            Quaternion around = Quaternion.Euler(0f, 0f, i * 120f);
+            fin.transform.localRotation = around;
+            fin.transform.localPosition = around * new Vector3(0f, 0.016f, 0f) + new Vector3(0f, 0f, 0.09f);
+            fin.transform.localScale = new Vector3(0.002f, 0.022f, 0.1f);
+            if (material != null)
+                fin.GetComponent<MeshRenderer>().sharedMaterial = material;
+            fin.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+    }
+
+    /// <summary>Fine traînée derrière la flèche en vol : on la suit des yeux jusqu'à 30 m.</summary>
+    void BuildTrail()
+    {
+        trail = gameObject.AddComponent<TrailRenderer>();
+        trail.sharedMaterial = trailMaterial;
+        trail.time = 0.2f;
+        trail.minVertexDistance = 0.1f;
+        trail.widthMultiplier = 0.012f;
+        trail.widthCurve = AnimationCurve.Linear(0f, 1f, 1f, 0f);
+        var gradient = new Gradient();
+        gradient.SetKeys(
+            new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+            new[] { new GradientAlphaKey(0.6f, 0f), new GradientAlphaKey(0f, 1f) });
+        trail.colorGradient = gradient;
+        trail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        trail.emitting = false;
     }
 
     /// <summary>
@@ -75,6 +130,12 @@ public class Arrow : MonoBehaviour, IPoolable
         // sans elle la flèche avance par sauts visibles (audit I6).
         body.interpolation = RigidbodyInterpolation.Interpolate;
         isFlying = true;
+        lastVelocity = velocity;
+        if (trail != null)
+        {
+            trail.Clear();
+            trail.emitting = true;
+        }
         launchPosition = transform.position;
         launchSpeed = velocity.magnitude;
 
@@ -102,7 +163,10 @@ public class Arrow : MonoBehaviour, IPoolable
     void FixedUpdate()
     {
         if (isFlying && body.linearVelocity.sqrMagnitude > 0.01f)
+        {
+            lastVelocity = body.linearVelocity;
             body.MoveRotation(Quaternion.LookRotation(body.linearVelocity));
+        }
     }
 
     void OnCollisionEnter(Collision collision)
@@ -125,6 +189,17 @@ public class Arrow : MonoBehaviour, IPoolable
         body.collisionDetectionMode = CollisionDetectionMode.Discrete;
         body.interpolation = RigidbodyInterpolation.None;
         body.isKinematic = true; // la flèche reste plantée là où elle a touché
+        if (trail != null)
+            trail.emitting = false;
+
+        // Plantée dans l'axe d'arrivée, la pointe enfoncée de quelques centimètres (et non arrêtée net en surface).
+        if (lastVelocity.sqrMagnitude > 1f)
+        {
+            Vector3 direction = lastVelocity.normalized;
+            Vector3 impact = collision.GetContact(0).point;
+            transform.SetPositionAndRotation(impact - direction * (tipDistance - penetration),
+                                             Quaternion.LookRotation(direction, transform.up));
+        }
     }
 
     // --- ArrowPool (IPoolable) ---
@@ -132,6 +207,11 @@ public class Arrow : MonoBehaviour, IPoolable
     public void OnTakenFromPool()
     {
         isFlying = false;
+        if (trail != null)
+        {
+            trail.emitting = false;
+            trail.Clear();
+        }
         SetHeld(false);
     }
 
