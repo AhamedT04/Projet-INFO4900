@@ -181,8 +181,8 @@ public class BowString : XRBaseInteractable
         lastNotch = notch;
     }
 
-    /// <summary>Choc dans la main qui tient l'arc, au moment où la flèche part.</summary>
-    void SendBowHandKick(float pull)
+    /// <summary>Choc dans la main qui tient l'arc, au moment où la flèche part (appelé par l'ArrowLauncher, seulement quand il tire vraiment).</summary>
+    public void SendBowHandKick(float pull)
     {
         if (bowGrab == null || !bowGrab.isSelected)
             return;
@@ -204,8 +204,6 @@ public class BowString : XRBaseInteractable
 
         if (PullAmount > 0.01f && args.interactorObject is XRBaseInputInteractor controller)
             controller.SendHapticImpulse(releaseAmplitude * PullAmount, 0.1f);
-        if (PullAmount > 0.01f)
-            SendBowHandKick(PullAmount);
 
         ReleaseString();
     }

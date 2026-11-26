@@ -85,6 +85,7 @@ public class ArrowLauncher : MonoBehaviour
             Debug.Log($"[ArrowLauncher] Tir : tension {pull * 100f:F0} %, vitesse {speed:F1} m/s");
         arrow.LogImpact = logShots;
         arrow.Launch(direction * speed);
+        bowString.SendBowHandKick(pull); // le recul ne se sent que si une flèche part vraiment
         Fired?.Invoke(arrow, pull);
     }
 
