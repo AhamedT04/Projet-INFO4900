@@ -49,3 +49,6 @@ sysinfo.txt
 
 projet_de_cours_info_4900.pdf
 .utmp/
+
+# Cache Python des scripts de tools/
+__pycache__/
