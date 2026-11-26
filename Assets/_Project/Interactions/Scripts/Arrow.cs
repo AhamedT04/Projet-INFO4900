@@ -52,6 +52,7 @@ public class Arrow : MonoBehaviour, IPoolable
         if (held)
         {
             isFlying = false;
+            body.interpolation = RigidbodyInterpolation.None; // tenue en main : elle suit la main, pas la physique
             body.collisionDetectionMode = CollisionDetectionMode.Discrete;
             body.isKinematic = true;
         }
@@ -70,6 +71,9 @@ public class Arrow : MonoBehaviour, IPoolable
         // Détection continue : une flèche rapide pourrait sinon traverser une cible fine entre deux images physiques.
         body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
         body.linearVelocity = velocity;
+        // Interpolation pendant le vol : la physique tourne moins vite que l'affichage du Quest (72 Hz),
+        // sans elle la flèche avance par sauts visibles (audit I6).
+        body.interpolation = RigidbodyInterpolation.Interpolate;
         isFlying = true;
         launchPosition = transform.position;
         launchSpeed = velocity.magnitude;
@@ -119,6 +123,7 @@ public class Arrow : MonoBehaviour, IPoolable
         body.linearVelocity = Vector3.zero;
         body.angularVelocity = Vector3.zero;
         body.collisionDetectionMode = CollisionDetectionMode.Discrete;
+        body.interpolation = RigidbodyInterpolation.None;
         body.isKinematic = true; // la flèche reste plantée là où elle a touché
     }
 

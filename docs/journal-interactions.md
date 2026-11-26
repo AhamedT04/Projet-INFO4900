@@ -143,6 +143,16 @@ Ce journal répond à l'exigence de traçabilité du projet (usage de l'IA, déc
 - **Tests (éditeur, XR Interaction Simulator, `Main`) :** tension -> le craquement s'entend et suit le mouvement de la corde ; relâchement -> claquement au départ de la flèche. Aucune erreur rouge. À réécouter au casque (volume, son 3D).
 - **IA :** Claude (claude-opus-5-5) — script de génération des sons, code de `BowAudio`, rédaction de cette entrée. Écoute et réglages faits par Ahamed.
 
+## 2026-11-25 — Ressenti du tir : vibrations en crans, flèche fluide, prise de la corde
+
+- **Objectif :** rendre le tir plus réaliste à la main et à l'œil (audit du 24 nov. : réalisme 4.1, I6 et M6 ; lien avec le cours : haptique et 72 Hz du Quest 3).
+- **Vibrations en crans (`BowString`) :** avant, la manette vibrait en continu pendant la tension. Maintenant, une impulsion courte à chaque palier de 10 % de tension, de plus en plus forte : on sent la corde se tendre par étapes (Meta conseille des impulsions courtes et distinctes). Au lâcher : un choc dans la main de corde (déjà là) et, nouveau, un choc dans la main qui tient l'arc (0,5 + 0,5 × tension), comme le recul d'un vrai arc.
+- **Prise de la corde (`BowString`, audit M6) :** la corde ne s'attrape que si la main est à moins de 25 cm de l'encoche (plus de prise de loin avec le rayon). Une fois la corde tenue, la main peut reculer librement, sinon la corde serait lâchée en tendant.
+- **Flèche fluide (`Arrow`, audit I6) :** interpolation du Rigidbody pendant le vol, coupée quand la flèche est en main ou plantée. Sans elle, la flèche avance par petits sauts, parce que la physique tourne moins vite que l'affichage.
+- **Physique à 72 Hz (Project Settings > Time) :** Fixed Timestep passé de 0,02 s (50 Hz) à 1/72 s, le rythme d'affichage du Quest 3.
+- **Tests (éditeur, XR Interaction Simulator, `Main`) :** tir complet : la flèche vole sans à-coups ; la corde ne s'attrape plus de loin avec le rayon, et on peut reculer en tendant sans la lâcher ; Fixed Timestep à 0,0139 s ; aucune erreur rouge. Les vibrations ne se testent qu'au casque : à faire avec Rayann.
+- **IA :** Claude (claude-opus-5-5) — code des crans, du choc et de la distance de prise, rédaction de cette entrée. Tests et réglages faits par Ahamed.
+
 ## Gestion de projet assistée par IA (depuis le 17 nov.)
 
 En plus du code (entrées ci-dessus), j'ai utilisé l'IA pour mon rôle de chef de projet et d'intégrateur.
