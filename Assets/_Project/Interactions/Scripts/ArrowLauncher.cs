@@ -41,6 +41,10 @@ public class ArrowLauncher : MonoBehaviour
     /// <summary>Prefab de flèche (utilisé par le carquois pour dessiner les flèches qu'il contient).</summary>
     public Arrow ArrowPrefab => arrowPrefab;
 
+    /// <summary>Vitesse à tension maximale et tension minimale de tir (utilisées par l'aide à la visée).</summary>
+    public float MaxSpeed => maxSpeed;
+    public float MinPullToFire => minPullToFire;
+
     void OnEnable()  { if (bowString != null) bowString.Released += Fire; }
     void OnDisable() { if (bowString != null) bowString.Released -= Fire; }
 
