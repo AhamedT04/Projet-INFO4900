@@ -32,6 +32,7 @@ public class BowAudio : MonoBehaviour
         var source = gameObject.AddComponent<AudioSource>();
         source.clip = clip;
         source.loop = loop;
+        source.volume = loop ? 0f : 1f; // la tension part silencieuse (sinon elle craque une fraction de seconde au lancement)
         source.playOnAwake = false;
         source.spatialBlend = 1f;   // 3D : le son vient de l'arc
         source.minDistance = 1f;
