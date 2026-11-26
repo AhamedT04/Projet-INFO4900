@@ -163,6 +163,16 @@ Ce journal répond à l'exigence de traçabilité du projet (usage de l'IA, déc
 - **Tests (éditeur, XR Interaction Simulator, `Main`) :** la traînée suit la flèche et s'arrête à l'impact ; la flèche plantée garde sa direction d'arrivée, la pointe enfoncée ; les 3 ailettes sont visibles (carquois et flèches plantées) ; après « Rejouer », pas de vieille traînée. Aucune erreur rouge.
 - **IA :** Claude (claude-opus-5-5) — code de la traînée, du placement à l'impact et de l'empennage, rédaction de cette entrée. Tests faits par Ahamed.
 
+## 2026-11-25 — Aide à la visée (option d'accessibilité)
+
+- **Objectif :** aider un joueur débutant, ou un visiteur pendant la démo, à comprendre où part sa flèche. C'est une option : elle est désactivée au lancement, le jeu normal reste sans aide.
+- **Fonctionnement (`AimGuide.cs`) :** pendant que la corde est tendue avec une flèche encochée, une ligne montre la trajectoire prévue et un petit disque marque le point d'arrivée, vert sur la face d'une cible, orange ailleurs. Le disque grossit avec la distance pour rester visible à 30 m.
+- **Calcul :** le même que celui du moteur physique au tir, pas à pas (1/72 s) : vitesse de départ = vitesse max × tension dans la direction de la corde, puis à chaque pas gravité, résistance de l'air (`linearDamping`) et déplacement, avec un rayon (raycast) entre deux points pour trouver le premier obstacle. La ligne tombe donc là où la flèche tombera (lien avec le cours : tension -> distance, trajectoire balistique).
+- **Activer / désactiver :** bouton B (manette droite) ou Y (manette gauche), V au clavier dans l'éditeur. Un message « Aide à la visée : OUI / NON » s'affiche 2 s devant le joueur.
+- **Fichiers :** `AimGuide.cs` (nouveau), objet `AimGuide` dans `Main` (matériau `Trail_Mat`) ; `ArrowLauncher.MaxSpeed` et `MinPullToFire`, `Arrow.AirDrag` (lecture seule) pour reprendre exactement les mêmes valeurs que le tir.
+- **Tests (éditeur, XR Interaction Simulator, `Main`) :** désactivée au lancement ; V affiche « OUI » puis la ligne et le disque pendant la tension (vert sur la cible, orange ailleurs) ; la flèche arrive au point marqué ; V à nouveau : « NON », plus rien. Aucune erreur rouge (seulement `DllNotFoundException: UnityOpenXR`, connue sous Linux, et l'avertissement haptique du simulateur). Boutons B / Y à vérifier au casque.
+- **IA :** Claude (claude-opus-5-5) — code du calcul de trajectoire et de l'option, rédaction de cette entrée. Tests faits par Ahamed.
+
 ## Gestion de projet assistée par IA (depuis le 17 nov.)
 
 En plus du code (entrées ci-dessus), j'ai utilisé l'IA pour mon rôle de chef de projet et d'intégrateur.

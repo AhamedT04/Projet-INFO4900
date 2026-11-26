@@ -29,6 +29,9 @@ public class Arrow : MonoBehaviour, IPoolable
     [Tooltip("Ajoute 3 ailettes (empennage) à l'arrière de la flèche.")]
     [SerializeField] bool addFletching = true;
 
+    /// <summary>Résistance de l'air (utilisée par l'aide à la visée pour prévoir la trajectoire).</summary>
+    public float AirDrag => airDrag;
+
     /// <summary>Affiche la distance à l'impact dans la Console (réglé par l'ArrowLauncher).</summary>
     public bool LogImpact { get; set; } = true;
 
