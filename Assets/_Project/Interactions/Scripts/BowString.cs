@@ -24,9 +24,14 @@ public class BowString : XRBaseInteractable
     [SerializeField] LineRenderer stringLine;
 
     [Header("Retour haptique")]
+    [Tooltip("Force du « cran » ressenti tous les 10 % de tension (en plus de 0,2).")]
     [SerializeField, Range(0f, 1f)] float maxPullAmplitude = 0.5f;
-    [SerializeField] float hapticInterval = 0.05f;
+    [Tooltip("Durée d'un cran (s).")]
+    [SerializeField] float hapticInterval = 0.02f;
+    [Tooltip("Choc dans la main de corde au lâcher (multiplié par la tension).")]
     [SerializeField, Range(0f, 1f)] float releaseAmplitude = 0.8f;
+    [Tooltip("Choc dans la main qui tient l'arc au lâcher (0,5 + 0,5 × tension, réduit par ce facteur).")]
+    [SerializeField, Range(0f, 1f)] float bowHandReleaseAmplitude = 1f;
 
     /// <summary>Appelé au relâchement de la corde, avec la tension (0..1).</summary>
     public event Action<float> Released;
@@ -91,13 +96,16 @@ public class BowString : XRBaseInteractable
             Destroy(arrow.gameObject);
     }
 
-    float hapticTimer;
+    int lastNotch;              // dernier cran de 10 % ressenti
     XRGrabInteractable bowGrab; // la poignée de l'arc (parent) : la corde ne se tend que si l'arc est tenu
 
     [Header("Règle des deux mains")]
     [Tooltip("Coché (jeu normal) : la corde ne se prend que si l'arc est tenu par l'autre main. " +
              "Décocher seulement pour tester au simulateur, où tenir l'arc et la corde en même temps est difficile.")]
     [SerializeField] bool requireBowHeld = true;
+
+    [Tooltip("Distance max (m) entre la main et l'encoche pour attraper la corde (empêche la prise de loin au rayon).")]
+    [SerializeField] float maxGrabDistance = 0.25f;
 
     /// <summary>Vrai si l'arc est tenu par une main (ou si la règle est désactivée pour les tests).</summary>
     public bool IsBowHeld => !requireBowHeld || bowGrab == null || bowGrab.isSelected;
@@ -126,7 +134,12 @@ public class BowString : XRBaseInteractable
     /// </summary>
     public override bool IsSelectableBy(IXRSelectInteractor interactor) =>
         base.IsSelectableBy(interactor) &&
+        // La main doit être sur la corde pour l'attraper : pas de prise à distance avec le rayon (audit M6).
+        // Une fois la corde tenue, la main peut reculer librement (sinon la corde serait lâchée en tendant).
+        (IsSelectedBy(interactor) || Vector3.Distance(interactor.transform.position, transform.position) <= maxGrabDistance) &&
         (!requireBowHeld || bowGrab == null || (bowGrab.isSelected && !bowGrab.interactorsSelecting.Contains(interactor)));
+
+    bool IsSelectedBy(IXRSelectInteractor interactor) => isSelected && interactorsSelecting.Contains(interactor);
 
     /// <summary>Retire la flèche encochée sans la tirer et la range (réinitialisation de partie).</summary>
     public void ClearNock() => ReturnArrow(TakeNockedArrow());
@@ -156,15 +169,25 @@ public class BowString : XRBaseInteractable
         return Mathf.Clamp01(t);
     }
 
+    /// <summary>
+    /// Un petit « cran » à chaque palier de 10 % de tension, de plus en plus fort, au lieu d'un bourdonnement continu :
+    /// on sent la corde se tendre par étapes (recommandation Meta : impulsions courtes et distinctes).
+    /// </summary>
     void SendPullHaptics()
     {
-        hapticTimer -= Time.deltaTime;
-        if (hapticTimer > 0f || PullAmount < 0.01f)
-            return;
+        int notch = Mathf.FloorToInt(PullAmount * 10f);
+        if (notch > lastNotch && notch > 0 && firstInteractorSelecting is XRBaseInputInteractor controller)
+            controller.SendHapticImpulse(0.2f + PullAmount * maxPullAmplitude, hapticInterval);
+        lastNotch = notch;
+    }
 
-        hapticTimer = hapticInterval;
-        if (firstInteractorSelecting is XRBaseInputInteractor controller)
-            controller.SendHapticImpulse(PullAmount * maxPullAmplitude, hapticInterval);
+    /// <summary>Choc dans la main qui tient l'arc, au moment où la flèche part.</summary>
+    void SendBowHandKick(float pull)
+    {
+        if (bowGrab == null || !bowGrab.isSelected)
+            return;
+        if (bowGrab.interactorsSelecting[0] is XRBaseInputInteractor bowHand)
+            bowHand.SendHapticImpulse(Mathf.Clamp01((0.5f + 0.5f * pull) * bowHandReleaseAmplitude), 0.06f);
     }
 
     protected override void OnSelectExited(SelectExitEventArgs args)
@@ -181,6 +204,8 @@ public class BowString : XRBaseInteractable
 
         if (PullAmount > 0.01f && args.interactorObject is XRBaseInputInteractor controller)
             controller.SendHapticImpulse(releaseAmplitude * PullAmount, 0.1f);
+        if (PullAmount > 0.01f)
+            SendBowHandKick(PullAmount);
 
         ReleaseString();
     }
@@ -193,6 +218,7 @@ public class BowString : XRBaseInteractable
             Released?.Invoke(PullAmount);
 
         PullAmount = 0f;
+        lastNotch = 0;
         transform.position = restPoint.position;
     }
 
