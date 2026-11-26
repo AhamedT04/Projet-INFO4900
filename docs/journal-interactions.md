@@ -121,6 +121,28 @@ Ce journal répond à l'exigence de traçabilité du projet (usage de l'IA, déc
 - **Reste à faire :** test du geste sur le Quest 3 (sensation de l'encochage, distance de 12 cm à ajuster si besoin).
 - **IA :** Claude (claude-opus-5-5) — conception du déroulé, code des scripts, rédaction de cette entrée. Tests dans Unity faits par Ahamed.
 
+## 2026-11-24 — Déroulement d'une partie : GameManager (tâche 011, issue #17, PR #50)
+
+- **Objectif :** donner un début et une fin au jeu : une manche de 6 flèches (une volée, 60 points au maximum), un total qui revient à 0, et un bouton « Rejouer ».
+- **Fonctionnement :** trois états, Accueil -> Partie -> FinDeManche. Le premier tir lance la manche ; au 6e tir, l'arc et les carquois se bloquent, puis la fin de manche arrive 2 s plus tard (le temps que la dernière flèche arrive). « Rejouer » (ou 15 s d'attente) remet tout en place, dans cet ordre : flèche en main -> carquois, flèche encochée -> pool, flèches plantées -> pool, carquois remplis.
+- **Communication :** événements statiques `StateChanged`, `ScoreChanged(total, dernier tir)` et `ArrowsChanged`, comme `ScoreEvents` : le tableau de score s'abonne sans dépendre de l'ordre d'initialisation. Le GameManager est le seul à compter les points.
+- **Correctifs de l'audit du 24 nov. faits en même temps :** la corde ne se tend que si l'arc est tenu par l'autre main ; pas de tir si la sélection est annulée ; une 2e flèche ne remplace plus la 1re ; les statiques sont remis à zéro à chaque Play (le rechargement de domaine est désactivé).
+- **Réglages de `Main` :** départ au poste de 10 m, 3 carquois de 2 flèches (2 tirs par distance), flèches qui restent plantées jusqu'à « Rejouer ».
+- **Tests :** `Sandbox_Ahamed` avec `GameManagerTester` (R = Rejouer, P = +7 points) : 6 tirs comptés, fin de manche, tir bloqué, remise à zéro. OK. Le geste à deux mains reste à valider au casque.
+- **IA :** Claude (claude-opus-5-5) — code du GameManager et des correctifs à partir de l'audit, rédaction de cette entrée. Tests dans Unity faits par Ahamed.
+
+## 2026-11-25 — Sons de l'arc (issue #18)
+
+- **Objectif :** entendre l'arc : un craquement quand on tend la corde et un claquement quand la flèche part. L'audit du 24 nov. notait qu'il n'y avait encore aucun son dans le jeu.
+- **Fonctionnement (`BowAudio.cs`, sur l'arc) :**
+  - tension : le craquement joue seulement quand la corde recule ; son volume suit la vitesse à laquelle on tend et le son monte un peu avec la tension ; il s'arrête quand on tient la corde immobile ;
+  - décoche : joué quand une flèche part vraiment (`ArrowLauncher.Fired`), plus fort si la tension est grande, avec une petite variation de hauteur pour que deux tirs ne sonnent pas pareil ;
+  - les deux sons sont en 3D, portés par l'arc (lien avec le cours : audio spatial).
+- **Sons :** `Arc_Tension.wav` et `Arc_Decoche.wav`, générés par notre script `tools/generer_sons_arc.py` (numpy : clics de bois de plus en plus rapprochés ; corde grave + sifflement). Faits par l'équipe, pas de licence externe à créditer.
+- **Fichiers :** `BowAudio.cs`, `Interactions/Audio/`, composant ajouté au prefab `Bow` (donc présent dans `Main` sans la modifier) ; `.gitignore` : cache Python de `tools/`.
+- **Tests (éditeur, XR Interaction Simulator, `Main`) :** tension -> le craquement s'entend et suit le mouvement de la corde ; relâchement -> claquement au départ de la flèche. Aucune erreur rouge. À réécouter au casque (volume, son 3D).
+- **IA :** Claude (claude-opus-5-5) — script de génération des sons, code de `BowAudio`, rédaction de cette entrée. Écoute et réglages faits par Ahamed.
+
 ## Gestion de projet assistée par IA (depuis le 17 nov.)
 
 En plus du code (entrées ci-dessus), j'ai utilisé l'IA pour mon rôle de chef de projet et d'intégrateur.
