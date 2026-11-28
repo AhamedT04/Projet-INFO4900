@@ -53,9 +53,9 @@ Ce journal répond à l'exigence de traçabilité du projet (usage de l'IA, déc
 - **Tests (éditeur) :** le XR Interaction Simulator apparaît automatiquement en mode Play; saisie de l'arc OK; tir avec F OK, la flèche part et se plante. Les contrôles du simulateur sont un peu différents de l'ancien.
 
 
-## 2026-11-11 — Test d'intégration avec l'ArrowPool (Ny) et la téléportation (Rokiatou)
+## 2026-11-11 — Test d'intégration avec l'ArrowPool (Rayann) et la téléportation (Rokiatou)
 
-- **Contexte :** la PR #4 (Ny) a ajouté l'`ArrowPool` et le `DebugOverlay` dans `_Project/Systems/`. Riley a branché l'arc dessus en modifiant `ArrowLauncher.cs` (nouvelle méthode `SpawnArrow()` : la flèche est prise dans le pool s'il y en a un dans la scène, sinon elle est instanciée comme avant) et `Arrow.cs` (une flèche du pool n'est plus détruite après `lifetime`, c'est le pool qui la récupère).
+- **Contexte :** la PR #4 (Rayann) a ajouté l'`ArrowPool` et le `DebugOverlay` dans `_Project/Systems/`. Riley a branché l'arc dessus en modifiant `ArrowLauncher.cs` (nouvelle méthode `SpawnArrow()` : la flèche est prise dans le pool s'il y en a un dans la scène, sinon elle est instanciée comme avant) et `Arrow.cs` (une flèche du pool n'est plus détruite après `lifetime`, c'est le pool qui la récupère).
 - **Test dans `Sandbox_Ny`** (rig XR, arc, ArrowPool, DebugOverlay, TeleportPad) avec le XR Interaction Simulator : tir avec F OK, la flèche part du pool et se plante; DebugOverlay affiché avec F1; téléportation sur le pad (joystick avant, touche I) puis tir OK. Aucune erreur dans la Console.
 - **Test dans `Sandbox_Ahamed`** (sans ArrowPool) : l'arc instancie toujours ses flèches comme avant, tir OK.
 - **Correction :** *Throw On Detach* désactivé sur le `XRGrabInteractable` du prefab `Bow`. Le Rigidbody de l'arc est cinématique, Unity ne pouvait pas le « lancer » au relâchement et affichait l'avertissement « Cannot throw a kinematic Rigidbody… ». Un arc n'a pas besoin d'être lancé.
@@ -93,5 +93,92 @@ Ce journal répond à l'exigence de traçabilité du projet (usage de l'IA, déc
   | 100 % | 60 m/s | 27,3 m | 28,1 m |
 
 - **Ce que montre le tableau :** la distance augmente avec la tension, ce qui répond à la remarque de la professeure. Tiré à l'horizontale, la flèche touche le sol vers 27 m; pour atteindre la cible à 30 m, il faut viser un peu au-dessus (environ 2 à 3 degrés), comme avec un vrai arc. D'après le calcul, un tir à 3 degrés à pleine tension va à environ 50 m.
-- **Reste à faire :** confirmer sur le Quest 3 que le tir à 30 m se fait naturellement; afficher la tension pendant le tir (DebugOverlay de Ny ou couleur de la corde).
+- **Reste à faire :** confirmer sur le Quest 3 que le tir à 30 m se fait naturellement; afficher la tension pendant le tir (DebugOverlay de Rayann ou couleur de la corde).
 - **IA :** Claude (claude-opus-5-5) — calcul de trajectoire, ajout des logs de mesure, rédaction de cette entrée. Les mesures ont été faites dans Unity par Ahamed.
+
+## 2026-11-22 — Carquois et encochage (tâche 010, issue #16)
+
+- **Objectif :** troisième interaction significative. Le joueur prend une flèche dans un carquois, l'encoche sur la corde, puis tire. Sans flèche encochée, la corde se tend mais rien ne part.
+- **Choix de conception :** la fiche 010 prévoyait une flèche saisissable (XR Grab Interactable) et un socket sur la corde. J'ai choisi plus simple, avec le même résultat pour le joueur :
+  - le carquois est un `XRSimpleInteractable` ; quand la main le saisit (grip), une flèche est prise dans l'`ArrowPool` et placée dans la main ;
+  - si la main arrive à moins de 12 cm de la corde avec le grip toujours appuyé, la flèche s'encoche et la sélection de la main passe du carquois à la corde (`XRInteractionManager.SelectExit` puis `SelectEnter`) : le joueur tend directement la corde sans relâcher le bouton ;
+  - au relâchement, `ArrowLauncher` tire la flèche encochée ; si le grip est lâché avant d'encocher, la flèche retourne au pool.
+  - Avantage : pas de réglages de socket ni d'interaction layers à maintenir, et la flèche ne peut pas être « attrapée » par erreur par l'autre main.
+- **Fichiers :**
+  - `Quiver.cs` (nouveau) et prefab `Quiver` (cylindre, 10 cm × 40 cm) ;
+  - `BowString` : flèche encochée (`Nock`, `TakeNockedArrow`), qui suit la corde quand on la tend ;
+  - `ArrowLauncher` : tire la flèche encochée ; réglages `Require Nocked Arrow` (coché = jeu normal) et `Log Shots` (logs de mesure, à décocher dans `Main`) ; ignore les collisions avec le carquois au départ ;
+  - `Arrow` : quand elle est tenue, ses colliders sont coupés et le pool ne peut pas la reprendre ; implémente `IPoolable` pour repartir propre à chaque sortie du pool ;
+  - `BowKeyboardTester` : encoche automatiquement une flèche quand on appuie sur F (case `Auto Nock`).
+- **Lien avec l'interface :** le carquois se place du côté de la main dominante choisie dans le panneau de Rokiatou (`HandPreference`, contrat validé le 17 nov.).
+- **Tests (éditeur, XR Interaction Simulator, `Sandbox_Ahamed`) :**
+  - touche F : la flèche apparaît sur la corde, recule avec elle, puis part. OK ;
+  - geste complet : grip à côté du carquois -> une flèche apparaît dans la main ; la main sur la corde -> la flèche s'encoche ; recul -> la corde se tend ; relâchement -> la flèche part. OK ;
+  - premier essai : le cylindre du carquois était à l'échelle 1 (1 m × 2 m) et la flèche s'y est plantée au départ. Corrigé : échelle réduite, et `ArrowLauncher` ignore les colliders du carquois.
+  - Aucune erreur rouge, sauf `DllNotFoundException: UnityOpenXR` (éditeur sous Linux, connue).
+- **Flèches visibles (ajout du 23 nov.) :** le carquois contient 6 flèches (une volée), dessinées dedans, pointe en bas, l'empennage dépasse de 30 cm. Une flèche disparaît quand on la prend et revient si le grip est lâché avant d'encocher. Vide, le carquois refuse de donner une flèche et se remplit seul après 3 s (`Auto Refill Delay`) ; quand le GameManager (011) existera, il appellera `Refill()` en début de manche. Ces flèches visibles sont de simples copies des maillages de la flèche (sans physique ni script), donc elles ne coûtent presque rien. Un Box Collider entoure aussi les empennages : on peut saisir une flèche par le haut, comme en vrai.
+- **Intégration dans `Main` :** un carquois sur chacun des 3 postes (enfant de `Station_N`, position 0,3 / 0,9 / 0, à hauteur de hanche) ; `Log Shots` décoché sur l'arc de `Main`.
+- **Reste à faire :** test du geste sur le Quest 3 (sensation de l'encochage, distance de 12 cm à ajuster si besoin).
+- **IA :** Claude (claude-opus-5-5) — conception du déroulé, code des scripts, rédaction de cette entrée. Tests dans Unity faits par Ahamed.
+
+## 2026-11-24 — Déroulement d'une partie : GameManager (tâche 011, issue #17, PR #50)
+
+- **Objectif :** donner un début et une fin au jeu : une manche de 6 flèches (une volée, 60 points au maximum), un total qui revient à 0, et un bouton « Rejouer ».
+- **Fonctionnement :** trois états, Accueil -> Partie -> FinDeManche. Le premier tir lance la manche ; au 6e tir, l'arc et les carquois se bloquent, puis la fin de manche arrive 2 s plus tard (le temps que la dernière flèche arrive). « Rejouer » (ou 15 s d'attente) remet tout en place, dans cet ordre : flèche en main -> carquois, flèche encochée -> pool, flèches plantées -> pool, carquois remplis.
+- **Communication :** événements statiques `StateChanged`, `ScoreChanged(total, dernier tir)` et `ArrowsChanged`, comme `ScoreEvents` : le tableau de score s'abonne sans dépendre de l'ordre d'initialisation. Le GameManager est le seul à compter les points.
+- **Correctifs de l'audit du 24 nov. faits en même temps :** la corde ne se tend que si l'arc est tenu par l'autre main ; pas de tir si la sélection est annulée ; une 2e flèche ne remplace plus la 1re ; les statiques sont remis à zéro à chaque Play (le rechargement de domaine est désactivé).
+- **Réglages de `Main` :** départ au poste de 10 m, 3 carquois de 2 flèches (2 tirs par distance), flèches qui restent plantées jusqu'à « Rejouer ».
+- **Tests :** `Sandbox_Ahamed` avec `GameManagerTester` (R = Rejouer, P = +7 points) : 6 tirs comptés, fin de manche, tir bloqué, remise à zéro. OK. Le geste à deux mains reste à valider au casque.
+- **IA :** Claude (claude-opus-5-5) — code du GameManager et des correctifs à partir de l'audit, rédaction de cette entrée. Tests dans Unity faits par Ahamed.
+
+## 2026-11-25 — Sons de l'arc (issue #18)
+
+- **Objectif :** entendre l'arc : un craquement quand on tend la corde et un claquement quand la flèche part. L'audit du 24 nov. notait qu'il n'y avait encore aucun son dans le jeu.
+- **Fonctionnement (`BowAudio.cs`, sur l'arc) :**
+  - tension : le craquement joue seulement quand la corde recule ; son volume suit la vitesse à laquelle on tend et le son monte un peu avec la tension ; il s'arrête quand on tient la corde immobile ;
+  - décoche : joué quand une flèche part vraiment (`ArrowLauncher.Fired`), plus fort si la tension est grande, avec une petite variation de hauteur pour que deux tirs ne sonnent pas pareil ;
+  - les deux sons sont en 3D, portés par l'arc (lien avec le cours : audio spatial).
+- **Sons :** `Arc_Tension.wav` et `Arc_Decoche.wav`, générés par notre script `tools/generer_sons_arc.py` (numpy : clics de bois de plus en plus rapprochés ; corde grave + sifflement). Faits par l'équipe, pas de licence externe à créditer.
+- **Fichiers :** `BowAudio.cs`, `Interactions/Audio/`, composant ajouté au prefab `Bow` (donc présent dans `Main` sans la modifier) ; `.gitignore` : cache Python de `tools/`.
+- **Tests (éditeur, XR Interaction Simulator, `Main`) :** tension -> le craquement s'entend et suit le mouvement de la corde ; relâchement -> claquement au départ de la flèche. Aucune erreur rouge. À réécouter au casque (volume, son 3D).
+- **IA :** Claude (claude-opus-5-5) — script de génération des sons, code de `BowAudio`, rédaction de cette entrée. Écoute et réglages faits par Ahamed.
+
+## 2026-11-25 — Ressenti du tir : vibrations en crans, flèche fluide, prise de la corde
+
+- **Objectif :** rendre le tir plus réaliste à la main et à l'œil (audit du 24 nov. : réalisme 4.1, I6 et M6 ; lien avec le cours : haptique et 72 Hz du Quest 3).
+- **Vibrations en crans (`BowString`) :** avant, la manette vibrait en continu pendant la tension. Maintenant, une impulsion courte à chaque palier de 10 % de tension, de plus en plus forte : on sent la corde se tendre par étapes (Meta conseille des impulsions courtes et distinctes). Au lâcher : un choc dans la main de corde (déjà là) et, nouveau, un choc dans la main qui tient l'arc (0,5 + 0,5 × tension), comme le recul d'un vrai arc.
+- **Prise de la corde (`BowString`, audit M6) :** la corde ne s'attrape que si la main est à moins de 25 cm de l'encoche (plus de prise de loin avec le rayon). Une fois la corde tenue, la main peut reculer librement, sinon la corde serait lâchée en tendant.
+- **Flèche fluide (`Arrow`, audit I6) :** interpolation du Rigidbody pendant le vol, coupée quand la flèche est en main ou plantée. Sans elle, la flèche avance par petits sauts, parce que la physique tourne moins vite que l'affichage.
+- **Physique à 72 Hz (Project Settings > Time) :** Fixed Timestep passé de 0,02 s (50 Hz) à 1/72 s, le rythme d'affichage du Quest 3.
+- **Tests (éditeur, XR Interaction Simulator, `Main`) :** tir complet : la flèche vole sans à-coups ; la corde ne s'attrape plus de loin avec le rayon, et on peut reculer en tendant sans la lâcher ; Fixed Timestep à 0,0139 s ; aucune erreur rouge. Les vibrations ne se testent qu'au casque : à faire avec Rayann.
+- **IA :** Claude (claude-opus-5-5) — code des crans, du choc et de la distance de prise, rédaction de cette entrée. Tests et réglages faits par Ahamed.
+
+## 2026-11-25 — La flèche : traînée, flèche plantée dans son axe, empennage
+
+- **Objectif :** mieux voir la flèche, du départ jusqu'à la cible à 30 m, et qu'elle ressemble à une vraie flèche une fois plantée.
+- **Traînée :** une fine traînée blanche (`TrailRenderer`, 0,2 s, 1,2 cm de large qui s'affine) suit la flèche en vol. Elle s'arrête à l'impact et repart propre quand la flèche ressort du pool. Matériau `Trail_Mat` (URP Particles Unlit, additif).
+- **Flèche plantée dans son axe :** avant, la flèche s'arrêtait net à la surface, dans l'orientation qu'elle avait à cet instant. Maintenant, elle reste dans la direction d'arrivée (vitesse mémorisée juste avant le choc), la pointe enfoncée de 8 cm. Une flèche tirée en cloche se plante donc inclinée, comme en vrai.
+- **Empennage :** 3 ailettes fines à 120° près de l'encoche, sans collider (purement visuel), du même matériau que la pointe.
+- **Fichiers :** `Arrow.cs` (réglages dans une section « Rendu » : matériau de traînée, longueur de la flèche, pénétration, empennage), prefab `Arrow`, `Trail_Mat`.
+- **Tests (éditeur, XR Interaction Simulator, `Main`) :** la traînée suit la flèche et s'arrête à l'impact ; la flèche plantée garde sa direction d'arrivée, la pointe enfoncée ; les 3 ailettes sont visibles (carquois et flèches plantées) ; après « Rejouer », pas de vieille traînée. Aucune erreur rouge.
+- **IA :** Claude (claude-opus-5-5) — code de la traînée, du placement à l'impact et de l'empennage, rédaction de cette entrée. Tests faits par Ahamed.
+
+## 2026-11-25 — Aide à la visée (option d'accessibilité)
+
+- **Objectif :** aider un joueur débutant, ou un visiteur pendant la démo, à comprendre où part sa flèche. C'est une option : elle est désactivée au lancement, le jeu normal reste sans aide.
+- **Fonctionnement (`AimGuide.cs`) :** pendant que la corde est tendue avec une flèche encochée, une ligne montre la trajectoire prévue et un petit disque marque le point d'arrivée, vert sur la face d'une cible, orange ailleurs. Le disque grossit avec la distance pour rester visible à 30 m.
+- **Calcul :** le même que celui du moteur physique au tir, pas à pas (1/72 s) : vitesse de départ = vitesse max × tension dans la direction de la corde, puis à chaque pas gravité, résistance de l'air (`linearDamping`) et déplacement, avec un rayon (raycast) entre deux points pour trouver le premier obstacle. La ligne tombe donc là où la flèche tombera (lien avec le cours : tension -> distance, trajectoire balistique).
+- **Activer / désactiver :** bouton B (manette droite) ou Y (manette gauche), V au clavier dans l'éditeur. Un message « Aide à la visée : OUI / NON » s'affiche 2 s devant le joueur.
+- **Fichiers :** `AimGuide.cs` (nouveau), objet `AimGuide` dans `Main` (matériau `Trail_Mat`) ; `ArrowLauncher.MaxSpeed` et `MinPullToFire`, `Arrow.AirDrag` (lecture seule) pour reprendre exactement les mêmes valeurs que le tir.
+- **Tests (éditeur, XR Interaction Simulator, `Main`) :** désactivée au lancement ; V affiche « OUI » puis la ligne et le disque pendant la tension (vert sur la cible, orange ailleurs) ; la flèche arrive au point marqué ; V à nouveau : « NON », plus rien. Aucune erreur rouge (seulement `DllNotFoundException: UnityOpenXR`, connue sous Linux, et l'avertissement haptique du simulateur). Boutons B / Y à vérifier au casque.
+- **IA :** Claude (claude-opus-5-5) — code du calcul de trajectoire et de l'option, rédaction de cette entrée. Tests faits par Ahamed.
+
+## Gestion de projet assistée par IA (depuis le 17 nov.)
+
+En plus du code (entrées ci-dessus), j'ai utilisé l'IA pour mon rôle de chef de projet et d'intégrateur.
+
+- **Outil :** Claude (Anthropic, modèle claude-opus-5-5), dans l'application Claude.
+- **Utilisations :** rédaction des fiches 010 à 014 et du README à partir de mes consignes ; découpage du travail en jalons et en issues sur GitHub ; relecture des PR de l'équipe avant leur fusion ; brouillons de messages à l'équipe ; vérification de l'état du projet par rapport à l'énoncé.
+- **Mes décisions :** la répartition du travail, l'ordre des tâches, les choix techniques (vitesse de 60 m/s, fonctionnement du carquois, contrats `ScoreEvents` et `HandPreference`) et les fusions.
+- **Vérification :** tout ce qui touche au projet Unity a été testé dans l'éditeur avant d'être commité (sandbox, puis `Main`), puis sur le casque pour les builds.
+- **Erreur corrigée :** la première version de la fiche 012 plaçait le script de score sur un objet sans collider, qui n'aurait jamais reçu les collisions. Corrigée le 24 nov.

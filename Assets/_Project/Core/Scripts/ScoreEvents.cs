@@ -12,4 +12,9 @@ public static class ScoreEvents
     public static event Action<int, Vector3> TargetHit;
 
     public static void ReportHit(int points, Vector3 hitPoint) => TargetHit?.Invoke(points, hitPoint);
+
+    // Le rechargement de domaine est désactivé dans l'éditeur : on vide l'événement à chaque Play.
+    // (Ne change pas le contrat.)
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetStatics() => TargetHit = null;
 }

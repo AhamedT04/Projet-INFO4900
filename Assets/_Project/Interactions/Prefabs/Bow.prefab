@@ -704,6 +704,7 @@ GameObject:
   - component: {fileID: 5377856697833081124}
   - component: {fileID: 6192665999219909513}
   - component: {fileID: 5557914996397202516}
+  - component: {fileID: 7490342566300526276}
   m_Layer: 0
   m_Name: Bow
   m_TagString: Untagged
@@ -971,3 +972,20 @@ Transform:
   m_Children: []
   m_Father: {fileID: 6849044462235708537}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7490342566300526276
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4467357622564195247}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d4e95b3f7c1ee68c39c28f3c4a3b5084, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BowAudio
+  bowString: {fileID: 0}
+  drawClip: {fileID: 8300000, guid: 1fa9a65ed796ba06099c7d5b9f939b24, type: 3}
+  releaseClip: {fileID: 8300000, guid: 2e3851eaa8bf8924dbde0c2dc6f1267e, type: 3}
+  drawVolume: 0.6
+  releaseVolume: 1
