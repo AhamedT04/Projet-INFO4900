@@ -182,16 +182,20 @@ Ce journal répond à l'exigence de traçabilité du projet (usage de l'IA, déc
 - **Tests (éditeur, XR Interaction Simulator, `Main`) :** `TargetFace` présent sur les 3 `Target_Disc` (pas de « Missing Script ») ; blason visible ; son et effet à l'impact ; les points arrivent au GameManager et au tableau de Rokiatou ; fin de manche après 6 flèches, bouton « Rejouer ». Aucune erreur rouge.
 - **IA :** Claude (claude-opus-5-5) — calcul des zones, scripts de génération, rédaction de cette entrée. Tests faits par Ahamed.
 
-## 2026-11-29 — Décor minimal (issue #20, repris par le chef de projet)
+## 2026-11-29 — Décor du terrain (issue #20, repris par le chef de projet)
 
 - **Pourquoi je l'ai fait :** tâche de Ghita, jour du gel du jalon 3, rien de poussé. Reprise déclarée dans la PR, dans l'issue #20 et dans `docs/reunions.md`. Ghita garde les crédits (#42).
-- **Contenu (version minimale, validée avec le superviseur) :**
+- **Contenu :**
   - mur pare-flèches derrière les cibles (40 m × 4 m, à 38 m), ajouté au prefab `Range` : les flèches qui ratent se plantent dedans au lieu de partir au loin ;
   - grand sol d'herbe (200 m × 200 m) sous le terrain, pour ne plus voir le vide ;
-  - arbres et buissons dispersés hors de la zone de tir (`DecorScatter.cs`, graine fixe : même décor à chaque lancement, sans collider pour ne pas coûter de calcul de collision).
+  - arbres et buissons dispersés hors de la zone de tir (`DecorScatter.cs`, graine fixe : même décor à chaque lancement, sans collider pour ne pas coûter de calcul de collision) ;
+  - habillage d'un terrain de compétition (`RangeDressing.cs`) : ligne de tir, couloirs, « 10 m / 20 m / 30 m » et numéro du poste peints au sol, plaque numérotée au-dessus de chaque cible, banderoles sur le mur et panneaux le long du terrain aux couleurs des anneaux olympiques ;
+  - drapeau de vent au-dessus de chaque cible et 4 manches à air aux coins du terrain (`Wind.cs`, `WindFlag.cs`) : en compétition, l'archer lit le vent sur ces drapeaux. Ici le vent anime seulement le décor, il ne pousse pas les flèches. Le tissu est un petit maillage (moins de 50 points) déformé à chaque image ;
+  - ciel de fin d'après-midi (`Ciel_Mat`, ciel procédural), soleil chaud dans le dos du joueur, lumière d'ambiance fixée par trois couleurs (même rendu dans l'éditeur et au casque), réglés par le menu Archery > Appliquer le ciel (`Editor/CielSetup.cs`). Pas de brume.
+  - Tout est fait de formes simples sans ombres portées, avec un matériau partagé par couleur (`Decor_Mat`), pour rester léger sur le Quest.
 - **Pas inclus :** tribunes et public, en attendant une mesure des FPS au casque.
 - **Asset externe :** « Nature Pack - Low Poly Trees & Bushes » (Downtown Game Studio, Unity Asset Store, licence standard de l'Asset Store), matériaux convertis en URP. À ajouter dans `docs/credits.md` (#42).
-- **Tests (éditeur, `Main`) :** herbe partout, arbres sur les côtés et derrière, rien entre les postes et les cibles ; une flèche qui rate se plante dans le mur. Aucune erreur rouge.
+- **Tests (éditeur, `Main`) :** herbe partout, arbres sur les côtés et derrière, rien entre les postes et les cibles ; une flèche qui rate se plante dans le mur. Marquages, plaques et drapeaux des cibles, manches à air, banderoles, panneaux et ciel visibles et animés. Aucune erreur rouge. FPS à mesurer au casque.
 - **IA :** Claude (claude-opus-5-5) — script de placement, rédaction de cette entrée. Choix du pack, réglages et tests faits par Ahamed.
 
 ## Gestion de projet assistée par IA (depuis le 17 nov.)
