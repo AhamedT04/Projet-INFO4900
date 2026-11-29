@@ -198,6 +198,16 @@ Ce journal répond à l'exigence de traçabilité du projet (usage de l'IA, déc
 - **Tests (éditeur, `Main`) :** herbe partout, arbres sur les côtés et derrière, rien entre les postes et les cibles ; une flèche qui rate se plante dans le mur. Marquages, plaques et drapeaux des cibles, manches à air, banderoles, panneaux et ciel visibles et animés. Aucune erreur rouge. FPS à mesurer au casque.
 - **IA :** Claude (claude-opus-5-5) — script de placement, rédaction de cette entrée. Choix du pack, réglages et tests faits par Ahamed.
 
+## 2026-11-29 — Écran géant et pupitres
+
+- **Objectif :** un tableau de score lisible de tous les postes, qui ne gêne pas le tir, inspiré des graphiques télé de World Archery (cases des flèches colorées par zone, impacts sur le blason comme le système Falco-eye des compétitions). Le tableau de Rokiatou était entre les postes de 10 et 20 m, dans le champ de vision.
+- **Écran géant (`StadiumScreen.cs`) :** 16 m × 8 m, au-dessus du mur pare-flèches. Il affiche les 6 flèches de la volée (couleur de la zone, « M » pour une flèche manquée), le total, le record de la session, les impacts sur un blason (le dernier en vert), la distance de la cible touchée et une ligne de messages ; « 10 ! » et « NOUVEAU RECORD ! » en grand, avec un petit son. Interface en canvas Unlit, construite au lancement, mise à jour seulement quand quelque chose change.
+- **Journal de manche (`RoundLog.cs`) :** garde le détail de chaque flèche (points, position sur le blason, distance). Il ne compte pas les points : le total vient toujours du GameManager. Une flèche qui se plante ailleurs que dans une cible est marquée « M » tout de suite (nouvel événement `Arrow.Landed`) ; `TargetFace` donne la liste des cibles et la position d'un impact sur le blason.
+- **Pupitres :** le tableau de Rokiatou (prefab non modifié) est placé à gauche de chaque poste, réduit et incliné, avec son bouton « Rejouer » à portée de main. Installés par le menu Archery > Installer l'écran géant et les pupitres (`Editor/EcranSetup.cs`).
+- **Sons :** `Ecran_Dix.wav` et `Ecran_Fin.wav`, générés par `tools/generer_sons_ecran.py` (pas de licence externe).
+- **Tests (éditeur, XR Interaction Simulator, `Main`) :** l'écran affiche « PRÊT », puis chaque flèche (case qui clignote en vol, puis couleur de la zone ou « M »), le total, les impacts sur le blason ; fin de manche après 6 flèches, Rejouer au pupitre remet l'écran à zéro en gardant le record. Aucune erreur rouge. FPS à mesurer au casque (#25).
+- **IA :** Claude (claude-opus-5-5) — code de l'écran, du journal de manche et du menu d'installation, rédaction de cette entrée. Choix de la disposition et tests faits par Ahamed.
+
 ## Gestion de projet assistée par IA (depuis le 17 nov.)
 
 En plus du code (entrées ci-dessus), j'ai utilisé l'IA pour mon rôle de chef de projet et d'intégrateur.

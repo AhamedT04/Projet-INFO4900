@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Archery.Environment
@@ -23,6 +24,12 @@ namespace Archery.Environment
         [SerializeField, Range(0f, 1f)] float hitVolume = 0.9f;
 
         AudioSource hitSound;
+
+        /// <summary>Toutes les cibles actives (pour retrouver laquelle a été touchée).</summary>
+        public static readonly List<TargetFace> All = new List<TargetFace>();
+
+        void OnEnable() => All.Add(this);
+        void OnDisable() => All.Remove(this);
 
         [Tooltip("Effet au point d'impact (un seul, déplacé et rejoué : pas d'Instantiate). Optionnel.")]
         [SerializeField] ParticleSystem hitEffect;
@@ -56,6 +63,19 @@ namespace Archery.Environment
             if (d >= radius)
                 return 0;
             return 10 - Mathf.FloorToInt(d / (radius / 10f));
+        }
+
+        /// <summary>Position d'un point sur le blason, de -1 à 1 (1 = bord du blason), vue de face par le tireur.</summary>
+        public Vector2 FacePosition(Vector3 worldPoint)
+        {
+            Vector3 local = transform.InverseTransformPoint(worldPoint);
+            Vector2 p = new Vector2(local.x, local.z) / 0.5f;
+            // Le sens des axes locaux dépend de la rotation du disque : on le mesure en monde.
+            Vector3 right = transform.TransformDirection(Vector3.right);
+            Vector3 up = transform.TransformDirection(Vector3.forward);
+            float sx = Vector3.Dot(right, Vector3.right) >= 0f ? 1f : -1f;
+            float sy = Vector3.Dot(up, Vector3.up) >= 0f ? 1f : -1f;
+            return new Vector2(p.x * sx, p.y * sy);
         }
 
         void OnCollisionEnter(Collision collision)

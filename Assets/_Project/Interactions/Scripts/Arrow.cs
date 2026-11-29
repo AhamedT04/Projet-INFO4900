@@ -35,6 +35,12 @@ public class Arrow : MonoBehaviour, IPoolable
     /// <summary>Affiche la distance à l'impact dans la Console (réglé par l'ArrowLauncher).</summary>
     public bool LogImpact { get; set; } = true;
 
+    /// <summary>Une flèche tirée vient de se planter quelque part (cible, mur, sol...). Écouté par l'écran géant.</summary>
+    public static event System.Action<Arrow, Collider> Landed;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetStatics() => Landed = null;
+
     /// <summary>Vrai tant que la flèche est dans une main ou encochée (pas encore tirée).</summary>
     public bool IsHeld { get; private set; }
 
@@ -203,6 +209,7 @@ public class Arrow : MonoBehaviour, IPoolable
             transform.SetPositionAndRotation(impact - direction * (tipDistance - penetration),
                                              Quaternion.LookRotation(direction, transform.up));
         }
+        Landed?.Invoke(this, collision.collider);
     }
 
     // --- ArrowPool (IPoolable) ---
