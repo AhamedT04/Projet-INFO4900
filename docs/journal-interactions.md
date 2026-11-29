@@ -173,6 +173,27 @@ Ce journal répond à l'exigence de traçabilité du projet (usage de l'IA, déc
 - **Tests (éditeur, XR Interaction Simulator, `Main`) :** désactivée au lancement ; V affiche « OUI » puis la ligne et le disque pendant la tension (vert sur la cible, orange ailleurs) ; la flèche arrive au point marqué ; V à nouveau : « NON », plus rien. Aucune erreur rouge (seulement `DllNotFoundException: UnityOpenXR`, connue sous Linux, et l'avertissement haptique du simulateur). Boutons B / Y à vérifier au casque.
 - **IA :** Claude (claude-opus-5-5) — code du calcul de trajectoire et de l'option, rédaction de cette entrée. Tests faits par Ahamed.
 
+## 2026-11-29 — Score des cibles (issue #19, repris par le chef de projet)
+
+- **Pourquoi je l'ai fait :** tâche de Ghita, échéance au 26 nov. dépassée sans rien sur GitHub, le jour du gel du jalon 3. Reprise déclarée dans la PR, dans l'issue #19 et dans `docs/reunions.md`.
+- **Fonctionnement (`TargetFace.cs`, sur `Target_Disc`) :** blason World Archery à 10 zones de même largeur (10 au centre, 1 au bord, 0 en dehors) ; une flèche qui touche une ligne compte pour la zone supérieure (rayon de la flèche pris en compte) ; les points partent par `ScoreEvents.ReportHit`, donc au GameManager et au tableau de Rokiatou sans les modifier.
+- **Retour au joueur :** son d'impact en 3D (`Min Distance` 10 m, sinon inaudible à 30 m) avec une petite variation de hauteur ; un petit effet de particules au point d'impact, un seul par cible, déplacé et rejoué (pas d'Instantiate).
+- **Blason et son :** `Blason.png` et `Impact_Cible.wav` générés par nos scripts `tools/generer_blason.py` et `tools/generer_son_impact.py` (pas de licence externe). Le disque est descendu à 1,30 m (hauteur des centres en compétition).
+- **Tests (éditeur, XR Interaction Simulator, `Main`) :** `TargetFace` présent sur les 3 `Target_Disc` (pas de « Missing Script ») ; blason visible ; son et effet à l'impact ; les points arrivent au GameManager et au tableau de Rokiatou ; fin de manche après 6 flèches, bouton « Rejouer ». Aucune erreur rouge.
+- **IA :** Claude (claude-opus-5-5) — calcul des zones, scripts de génération, rédaction de cette entrée. Tests faits par Ahamed.
+
+## 2026-11-29 — Décor minimal (issue #20, repris par le chef de projet)
+
+- **Pourquoi je l'ai fait :** tâche de Ghita, jour du gel du jalon 3, rien de poussé. Reprise déclarée dans la PR, dans l'issue #20 et dans `docs/reunions.md`. Ghita garde les crédits (#42).
+- **Contenu (version minimale, validée avec le superviseur) :**
+  - mur pare-flèches derrière les cibles (40 m × 4 m, à 38 m), ajouté au prefab `Range` : les flèches qui ratent se plantent dedans au lieu de partir au loin ;
+  - grand sol d'herbe (200 m × 200 m) sous le terrain, pour ne plus voir le vide ;
+  - arbres et buissons dispersés hors de la zone de tir (`DecorScatter.cs`, graine fixe : même décor à chaque lancement, sans collider pour ne pas coûter de calcul de collision).
+- **Pas inclus :** tribunes et public, en attendant une mesure des FPS au casque.
+- **Asset externe :** « Nature Pack - Low Poly Trees & Bushes » (Downtown Game Studio, Unity Asset Store, licence standard de l'Asset Store), matériaux convertis en URP. À ajouter dans `docs/credits.md` (#42).
+- **Tests (éditeur, `Main`) :** herbe partout, arbres sur les côtés et derrière, rien entre les postes et les cibles ; une flèche qui rate se plante dans le mur. Aucune erreur rouge.
+- **IA :** Claude (claude-opus-5-5) — script de placement, rédaction de cette entrée. Choix du pack, réglages et tests faits par Ahamed.
+
 ## Gestion de projet assistée par IA (depuis le 17 nov.)
 
 En plus du code (entrées ci-dessus), j'ai utilisé l'IA pour mon rôle de chef de projet et d'intégrateur.

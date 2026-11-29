@@ -73,3 +73,16 @@ Résultats connus :
 - APK de `Main` généré par Ahamed sous Linux ; test sur le casque fait ensuite par Rayann (PR #38, 24 nov.), ce qui ferme le jalon 2.
 - Carquois commencé (fusionné le 24 nov., PR #39).
 - Score des cibles (#19) : pas encore commencé.
+
+## 2026-11-29 — Décision du chef de projet : fermeture du jalon 3
+Ce n'est pas une réunion : décision prise par Ahamed le jour du gel, notée ici pour la traçabilité.
+Situation : le jalon 3 se termine le 29 nov. Le score des cibles (#19, Ghita) avait une échéance au jeudi 26 au soir, rappelée le 24 et le 25 ; rien n'a été poussé ni commenté. Le décor (#20, Ghita) n'est pas fait non plus.
+Décisions :
+- On ne change pas les dates des jalons.
+- Ahamed reprend #19 et #20 en PR séparées, chacune déclarée dans la PR et en commentaire de l'issue (date, raison). La professeure a autorisé le chef à reprendre un travail en retard, à condition de le noter.
+- #19 : repris le 29 nov., à partir du code de score écrit par Ahamed (cible à 10 zones, blason, son et effet d'impact).
+- #20 : version minimale reprise le 29 nov. : mur pare-flèches, sol d'herbe, arbres hors de la zone de tir. Pas de tribunes ni de public tant que les FPS n'ont pas été mesurés au casque.
+- #23 (déplacement continu, saut, calibration, Rokiatou) : passe au jalon 4 (3 déc.), avec une ligne d'explication sur l'issue. Rokiatou la garde.
+- Journaux IA de Ghita (#46) et de Rayann (#47) : jalon 5, puisqu'ils se tiennent jusqu'à la remise. Build hebdomadaire de Rayann (#24) : jalon 4.
+- Ghita garde ses crédits (#42) et son journal IA (#46) ; Rokiatou garde son journal IA (#45, PR #56) ; Rayann garde le build (#24) et son journal IA (#47). Personne n'écrit le journal IA d'un autre.
+
