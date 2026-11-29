@@ -20,13 +20,13 @@ RenderSettings:
   m_FogDensity: 0.01
   m_LinearFogStart: 0
   m_LinearFogEnd: 300
-  m_AmbientSkyColor: {r: 0.212, g: 0.227, b: 0.259, a: 1}
-  m_AmbientEquatorColor: {r: 0.114, g: 0.125, b: 0.133, a: 1}
-  m_AmbientGroundColor: {r: 0.047, g: 0.043, b: 0.035, a: 1}
+  m_AmbientSkyColor: {r: 0.56, g: 0.65, b: 0.8, a: 1}
+  m_AmbientEquatorColor: {r: 0.5, g: 0.53, b: 0.52, a: 1}
+  m_AmbientGroundColor: {r: 0.26, g: 0.28, b: 0.22, a: 1}
   m_AmbientIntensity: 1
-  m_AmbientMode: 0
+  m_AmbientMode: 1
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
-  m_SkyboxMaterial: {fileID: 10304, guid: 0000000000000000f000000000000000, type: 0}
+  m_SkyboxMaterial: {fileID: 2100000, guid: c0356c941793164bf9e4c3eb9036f793, type: 2}
   m_HaloStrength: 0.5
   m_FlareStrength: 1
   m_FlareFadeSpeed: 3
@@ -37,7 +37,7 @@ RenderSettings:
   m_ReflectionBounces: 1
   m_ReflectionIntensity: 1
   m_CustomReflection: {fileID: 0}
-  m_Sun: {fileID: 0}
+  m_Sun: {fileID: 203844588}
   m_UseRadianceAmbientProbe: 0
 --- !u!157 &3
 LightmapSettings:
@@ -299,8 +299,8 @@ Light:
   m_Enabled: 1
   serializedVersion: 13
   m_Type: 1
-  m_Color: {r: 1, g: 0.95686275, b: 0.8392157, a: 1}
-  m_Intensity: 1
+  m_Color: {r: 1, g: 0.93, b: 0.82, a: 1}
+  m_Intensity: 1.2
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -362,7 +362,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 203844586}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.40821788, y: -0.23456968, z: 0.10938163, w: 0.8754261}
+  m_LocalRotation: {x: 0.26910365, y: 0.20805511, z: -0.059658844, w: 0.93847597}
   m_LocalPosition: {x: 0, y: 3, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -863,6 +863,62 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3989880399243487249, guid: 1e6750024213564478ab5073e2a40967, type: 3}
   m_PrefabInstance: {fileID: 1219769656}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1263335036
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1263335038}
+  - component: {fileID: 1263335037}
+  m_Layer: 0
+  m_Name: Habillage_Terrain
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1263335037
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1263335036}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 425a3a3820887074187d35eeccadbc74, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Archery.Environment.RangeDressing
+  baseMaterial: {fileID: 2100000, guid: 016dd5d93f7348d19001628dea0a1cc0, type: 2}
+  shootingLineZ: 0.2
+  halfWidth: 18
+  wallFrontZ: 37.75
+  wallHeight: 4
+  bannerTexts:
+  - INFO 4900
+  - "R\xC9ALIT\xC9 VIRTUELLE"
+  - "TIR \xC0 L'ARC VR"
+  - UMONCTON
+  - AUTOMNE 2026
+  sideBoardsX: 20
+--- !u!4 &1263335038
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1263335036}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1419700339
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1034,6 +1090,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4354374045766355054, guid: 6445724b752be3946b221be28a41a8bc, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 2a646b4755c5f264dba85dc333cf54d8, type: 2}
     - target: {fileID: 7985587827187461839, guid: 6445724b752be3946b221be28a41a8bc, type: 3}
       propertyPath: m_Name
       value: Range
@@ -1280,6 +1340,66 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3989880399243487249, guid: 1e6750024213564478ab5073e2a40967, type: 3}
   m_PrefabInstance: {fileID: 1770616557}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1974617931
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1974617933}
+  - component: {fileID: 1974617932}
+  m_Layer: 0
+  m_Name: Decor
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1974617932
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1974617931}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f2d869181204cee60a7ce304ee79ff71, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Archery.Environment.DecorScatter
+  groundMaterial: {fileID: 2100000, guid: 2a646b4755c5f264dba85dc333cf54d8, type: 2}
+  groundSize: 200
+  prefabs:
+  - {fileID: 2229492743333010427, guid: 9c2e89039c24beb4a89d978db6c83c19, type: 3}
+  - {fileID: 3697142533192286869, guid: 9c90430fdda32824ab31504372faa134, type: 3}
+  - {fileID: 8848872821412255961, guid: 1e4f49afacfb1774db32a9b1f2e72e4a, type: 3}
+  - {fileID: 2730145364450776267, guid: d9fc690e52a26ad45947b8b0dbc5f2bd, type: 3}
+  - {fileID: 9178047604103340251, guid: 0f407013ac6a8bc428a76e55593acf91, type: 3}
+  - {fileID: 8842070129730868674, guid: 5e71f9539db1ae246a25939dafb13650, type: 3}
+  count: 60
+  clearHalfWidth: 22
+  clearZMin: -14
+  clearZMax: 41
+  maxDistance: 70
+  scaleRange: {x: 0.9, y: 1.4}
+  seed: 2026
+--- !u!4 &1974617933
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1974617931}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &2036854940
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1362,3 +1482,5 @@ SceneRoots:
   - {fileID: 842398213}
   - {fileID: 712357050}
   - {fileID: 1597053717}
+  - {fileID: 1974617933}
+  - {fileID: 1263335038}

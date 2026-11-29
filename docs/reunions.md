@@ -81,7 +81,7 @@ Décisions :
 - On ne change pas les dates des jalons.
 - Ahamed reprend #19 et #20 en PR séparées, chacune déclarée dans la PR et en commentaire de l'issue (date, raison). La professeure a autorisé le chef à reprendre un travail en retard, à condition de le noter.
 - #19 : repris le 29 nov., à partir du code de score écrit par Ahamed (cible à 10 zones, blason, son et effet d'impact).
-- #20 : version minimale reprise le 29 nov. : mur pare-flèches, sol d'herbe, arbres hors de la zone de tir. Pas de tribunes ni de public tant que les FPS n'ont pas été mesurés au casque.
+- #20 : repris le 29 nov. : mur pare-flèches, sol d'herbe, arbres hors de la zone de tir, marquages et panneaux du terrain, drapeaux de vent, ciel. Pas de tribunes ni de public tant que les FPS n'ont pas été mesurés au casque.
 - #23 (déplacement continu, saut, calibration, Rokiatou) : passe au jalon 4 (3 déc.), avec une ligne d'explication sur l'issue. Rokiatou la garde.
 - Journaux IA de Ghita (#46) et de Rayann (#47) : jalon 5, puisqu'ils se tiennent jusqu'à la remise. Build hebdomadaire de Rayann (#24) : jalon 4.
 - Ghita garde ses crédits (#42) et son journal IA (#46) ; Rokiatou garde son journal IA (#45, PR #56) ; Rayann garde le build (#24) et son journal IA (#47). Personne n'écrit le journal IA d'un autre.
