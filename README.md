@@ -37,6 +37,10 @@ Riley set up the XR configuration, the project structure and feature docs 005 to
 | Performance | Arrows recycled through an `ArrowPool` | Avoids creating and destroying objects at every shot |
 | Score | Static events in `ScoreEvents` | Targets, scoreboard and GameManager don't need to know each other |
 
+## Credits and licenses
+
+External assets and their licenses are listed in [docs/credits.md](docs/credits.md).
+
 ## Milestones
 
 | Milestone | Date | Expected result |
@@ -199,6 +203,10 @@ Riley a mis en place la configuration XR, la structure du projet et les fiches 0
 | Flèches | Physique avec gravité et frottement fixe, vitesse = vitesse max x tension | Trajectoire réaliste ; la tension règle directement la distance |
 | Performance | Flèches recyclées par un `ArrowPool` | Évite de créer et détruire des objets à chaque tir |
 | Score | Événements statiques dans `ScoreEvents` | Les cibles, le tableau et le GameManager n'ont pas besoin de se connaître |
+
+## Crédits et licences
+
+Les ressources externes et leurs licences sont listées dans [docs/credits.md](docs/credits.md).
 
 ## Jalons
 
