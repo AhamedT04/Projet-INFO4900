@@ -1,0 +1,5 @@
+Mains virtuelles : fichiers repris des exemples Unity, sans modification, pour ne pas garder les samples complets.
+- Models/LeftHand.fbx, Models/RightHand.fbx : package XR Hands 1.9.0, exemple « HandVisualizer » (Unity Technologies, Unity Companion License).
+- Materials/Unity_Hand_Light.mat, Shaders/ (Unity_Hand_Noise et ses sous-graphes), Textures/CombinedFingerIndexHighlight_M.png :
+  XR Interaction Toolkit 3.6.1, exemple « Hands Interaction Demo » (Unity Technologies, Unity Companion License).
+Utilisés par Assets/_Project/Interactions/Scripts/VirtualHand.cs. Crédits : docs/credits.md.
