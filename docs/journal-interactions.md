@@ -208,6 +208,15 @@ Ce journal répond à l'exigence de traçabilité du projet (usage de l'IA, déc
 - **Tests (éditeur, XR Interaction Simulator, `Main`) :** l'écran affiche « PRÊT », puis chaque flèche (case qui clignote en vol, puis couleur de la zone ou « M »), le total, les impacts sur le blason ; fin de manche après 6 flèches, Rejouer au pupitre remet l'écran à zéro en gardant le record. Aucune erreur rouge. FPS à mesurer au casque (#25).
 - **IA :** Claude (claude-opus-5-5) — code de l'écran, du journal de manche et du menu d'installation, rédaction de cette entrée. Choix de la disposition et tests faits par Ahamed.
 
+## 2026-12-04 — Support de l'arc (issue #61)
+
+- **Objectif :** l'arc a une place à lui au poste, et on ne le perd jamais. Avant, un arc lâché restait flotter en l'air là où on l'avait laissé.
+- **Fonctionnement (`BowHome.cs`, sur l'arc) :** au lancement, un petit support en bois (poteau, traverse, socle, sans collider) est construit à chaque poste, à droite et un peu devant le joueur, et l'arc est posé sur celui du poste le plus proche. Quand on lâche l'arc, il revient en douceur (0,35 s) sur le support du poste où se trouve le joueur. Si le joueur se téléporte à un autre poste sans l'arc, l'arc le suit sur le support de ce poste. Repris en main pendant le retour, il reste dans la main.
+- **Choix :** pas de chute au sol ni de ramassage (version validée par Ahamed pour #61) : l'arc est cinématique, on le déplace sans physique, ce qui évite qu'il traverse le sol ou parte au loin.
+- **Fichiers :** `BowHome.cs` (nouveau), composant ajouté au prefab `Bow` (donc dans `Main` sans la modifier), matériau `Mur_Mat` pour le support.
+- **Tests (éditeur, XR Interaction Simulator, `Main`) :** un support à chaque poste, l'arc posé sur celui du poste 1 ; lâché, il revient sur son support ; le tir n'est pas gêné ; après une téléportation sans l'arc, il suit le joueur au nouveau poste ; rattrapé pendant le retour, il reste dans la main. Aucune erreur rouge. À vérifier au casque.
+- **IA :** Claude (claude-opus-5-5) — code du support et du retour de l'arc, rédaction de cette entrée. Tests faits par Ahamed.
+
 ## Gestion de projet assistée par IA (depuis le 17 nov.)
 
 En plus du code (entrées ci-dessus), j'ai utilisé l'IA pour mon rôle de chef de projet et d'intégrateur.
