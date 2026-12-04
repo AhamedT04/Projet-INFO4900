@@ -493,8 +493,70 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 202364687, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 351737108}
+    - targetCorrespondingSourceObject: {fileID: 1670256624, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 351737107}
   m_SourcePrefab: {fileID: 100100000, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
+--- !u!1 &351737105 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1670256624, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
+  m_PrefabInstance: {fileID: 351737104}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &351737106 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 202364687, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
+  m_PrefabInstance: {fileID: 351737104}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &351737107
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 351737105}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 76742c1adf6f879ecb84e4039dba75a0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::VirtualHand
+  handModel: {fileID: 919132149155446097, guid: 56186ccf27ad7864681108ed88349071, type: 3}
+  handMaterial: {fileID: 2100000, guid: 1e4454c94a0cbda42814c4fb8df151d7, type: 2}
+  hideControllerModel: 1
+  positionOffset: {x: 0, y: -0.02, z: -0.08}
+  rotationOffset: {x: 0, y: 0, z: 0}
+  handScale: 0.85
+  fingerCurl: 75
+  thumbCurl: 35
+  restCurl: 0.2
+  invertCurl: 0
+  curlSpeed: 10
+--- !u!114 &351737108
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 351737106}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 76742c1adf6f879ecb84e4039dba75a0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::VirtualHand
+  handModel: {fileID: 919132149155446097, guid: bf7151579c38e2a44be94ba8773876c1, type: 3}
+  handMaterial: {fileID: 2100000, guid: 1e4454c94a0cbda42814c4fb8df151d7, type: 2}
+  hideControllerModel: 1
+  positionOffset: {x: 0, y: -0.02, z: -0.08}
+  rotationOffset: {x: 0, y: 0, z: 0}
+  handScale: 0.85
+  fingerCurl: 75
+  thumbCurl: 35
+  restCurl: 0.2
+  invertCurl: 0
+  curlSpeed: 10
 --- !u!1 &517156305
 GameObject:
   m_ObjectHideFlags: 0

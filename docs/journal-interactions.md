@@ -217,6 +217,14 @@ Ce journal répond à l'exigence de traçabilité du projet (usage de l'IA, déc
 - **Tests (éditeur, XR Interaction Simulator, `Main`) :** un support à chaque poste, l'arc posé sur celui du poste 1 ; lâché, il revient sur son support ; le tir n'est pas gêné ; après une téléportation sans l'arc, il suit le joueur au nouveau poste ; rattrapé pendant le retour, il reste dans la main. Aucune erreur rouge. À vérifier au casque.
 - **IA :** Claude (claude-opus-5-5) — code du support et du retour de l'arc, rédaction de cette entrée. Tests faits par Ahamed.
 
+## 2026-12-04 — Mains virtuelles
+
+- **Objectif :** voir de vraies mains à la place des manettes, avec des doigts qui se ferment quand on attrape (grip) : plus de présence et d'incarnation (lien avec le cours : embodiment).
+- **Fonctionnement (`VirtualHand.cs`, sur Left Controller et Right Controller) :** le modèle de main est placé sur la manette (décalage réglable), le modèle de la manette est caché. Les os des doigts sont trouvés par leur nom ; l'axe de flexion de chaque phalange est calculé au démarrage à partir du modèle (direction du doigt et normale de la paume), donc rien à régler os par os. Au grip, les doigts se plient (75° par phalange, 35° pour le pouce) ; au repos, légère flexion naturelle.
+- **Assets :** seulement le nécessaire, copié sans modification dans `Assets/_Project/ThirdParty/Hands` (18 fichiers, environ 1 Mo) : les deux modèles de mains de l'exemple HandVisualizer (XR Hands) et le matériau de main de l'exemple Hands Interaction Demo (XRI), avec son shader et sa texture. Pas les exemples complets (environ 450 fichiers), comme demandé à la revue. Crédits ajoutés dans `docs/credits.md`.
+- **Tests (éditeur, XR Interaction Simulator, `Main`) :** mains visibles à la place des manettes, doigts qui se ferment au grip, prise de l'arc, encochage et tir normaux, retour de l'arc sur son support. Aucune erreur rouge. À vérifier au casque (placement sur la manette, FPS).
+- **IA :** Claude (claude-opus-5-5) — code des mains et du pliage des doigts, tri des fichiers, rédaction de cette entrée. Réglages et tests faits par Ahamed.
+
 ## Gestion de projet assistée par IA (depuis le 17 nov.)
 
 En plus du code (entrées ci-dessus), j'ai utilisé l'IA pour mon rôle de chef de projet et d'intégrateur.
