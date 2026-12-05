@@ -93,10 +93,10 @@ public class VirtualHand : MonoBehaviour
             return;
         }
 
-        // Normale de la paume (sens arbitraire, corrigé par « Invert Curl » si besoin).
+        // Normale de la paume. Pas d'inversion à faire pour la main gauche : son modèle est le miroir
+        // de la main droite, donc ce produit vectoriel change déjà de sens tout seul.
+        // (L'ancienne inversion « main gauche » s'ajoutait à celle-ci : les doigts gauches se pliaient vers l'arrière.)
         Vector3 palmNormal = Vector3.Cross(index.position - wrist.position, little.position - wrist.position).normalized;
-        if (root.name.Contains("Left") || handModel.name.Contains("Left"))
-            palmNormal = -palmNormal; // main gauche : repère en miroir
 
         var list = new System.Collections.Generic.List<Bone>();
         foreach (var finger in Fingers)
