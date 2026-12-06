@@ -706,6 +706,7 @@ GameObject:
   - component: {fileID: 5557914996397202516}
   - component: {fileID: 7490342566300526276}
   - component: {fileID: 3615290471288465201}
+  - component: {fileID: 8237419053662917024}
   m_Layer: 0
   m_Name: Bow
   m_TagString: Untagged
@@ -1010,3 +1011,22 @@ MonoBehaviour:
   restHeight: 1.1
   returnTime: 0.35
   standMaterial: {fileID: 2100000, guid: 6c4f0d65cd1453ccf86ebdd6e97dd158, type: 2}
+--- !u!114 &8237419053662917024
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4467357622564195247}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5afd61601cad4c6e9b989d6d4320c2f2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ShootingLine
+  stationNames:
+  - Station_1
+  - Station_2
+  - Station_3
+  maxForward: 0.5
+  maxSide: 1
+  warningText: Revenez derrière la ligne de tir

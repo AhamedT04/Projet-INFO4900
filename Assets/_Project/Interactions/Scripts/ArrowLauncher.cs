@@ -24,6 +24,7 @@ public class ArrowLauncher : MonoBehaviour
     [SerializeField] bool logShots = true;
 
     XROrigin playerRig;
+    ShootingLine shootingLine;
 
     /// <summary>Une flèche vient de partir (flèche, tension 0..1). Écouté par le GameManager pour compter les tirs.</summary>
     public static event System.Action<Arrow, float> Fired;
@@ -52,6 +53,15 @@ public class ArrowLauncher : MonoBehaviour
     {
         if (!CanFire || pull < minPullToFire)
             return; // fin de manche ou trop peu tendu : la flèche encochée reste en place
+
+        // Joueur avancé au-delà de la ligne de tir (#74) : pas de tir, la flèche reste encochée.
+        if (shootingLine == null)
+            shootingLine = GetComponent<ShootingLine>();
+        if (shootingLine != null && !shootingLine.IsPlayerOnLine())
+        {
+            shootingLine.ShowWarning(bowString.LastStringHand);
+            return;
+        }
 
         Vector3 direction = bowString.ShotDirection;
         Vector3 position = bowString.transform.position;
