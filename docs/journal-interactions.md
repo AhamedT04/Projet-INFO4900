@@ -225,6 +225,15 @@ Ce journal répond à l'exigence de traçabilité du projet (usage de l'IA, déc
 - **Tests (éditeur, XR Interaction Simulator, `Main`) :** mains visibles à la place des manettes, doigts qui se ferment au grip, prise de l'arc, encochage et tir normaux, retour de l'arc sur son support. Aucune erreur rouge. À vérifier au casque (placement sur la manette, FPS).
 - **IA :** Claude (claude-opus-5-5) — code des mains et du pliage des doigts, tri des fichiers, rédaction de cette entrée. Réglages et tests faits par Ahamed.
 
+## 2026-12-05 — Ligne de tir (bogue #74)
+
+- **Problème (trouvé par Rayann au casque) :** depuis le retour de la marche (#69), on pouvait avancer vers la cible et tirer de plus près, et le tir comptait comme s'il était fait à 10, 20 ou 30 m.
+- **Correction (`ShootingLine.cs`, sur l'arc) :** au moment du tir, l'`ArrowLauncher` demande si la tête du joueur est au poste le plus proche : pas plus de 0,5 m devant la ligne du poste (vers les cibles) et pas plus de 1 m sur le côté (réglables). Sinon, il ne tire pas : la flèche reste encochée, le message « Revenez derrière la ligne de tir » s'affiche 2 s devant le joueur et la main de corde reçoit deux petites vibrations.
+- **Choix :** on garde la marche (elle sert à se replacer), sans mur invisible ni téléportation forcée. La vérification ne passe pas par `CanFire`, que le GameManager utilise pour la fin de manche.
+- **Fichiers :** `ShootingLine.cs` (nouveau, ajouté au prefab `Bow`), `ArrowLauncher.cs` (vérification avant de prendre la flèche), `BowString.cs` (mémorise la main qui a lâché la corde, pour la vibration).
+- **Tests (éditeur, XR Interaction Simulator, `Main`) :** tir normal aux 3 postes ; après avoir avancé d'environ 1 m vers la cible, le tir est refusé (message, flèche toujours encochée) ; revenu derrière la ligne, le tir repart ; fin de manche et corde trop peu tendue inchangées. Aucune erreur rouge. À vérifier au casque par Rayann (marche au joystick et pas réels dans la pièce).
+- **IA :** Claude (claude-opus-5-5) — code de la vérification et du message, rédaction de cette entrée, à partir des consignes du superviseur. Tests faits par Ahamed.
+
 ## Gestion de projet assistée par IA (depuis le 17 nov.)
 
 En plus du code (entrées ci-dessus), j'ai utilisé l'IA pour mon rôle de chef de projet et d'intégrateur.

@@ -107,6 +107,9 @@ public class BowString : XRBaseInteractable
     [Tooltip("Distance max (m) entre la main et l'encoche pour attraper la corde (empêche la prise de loin au rayon).")]
     [SerializeField] float maxGrabDistance = 0.25f;
 
+    /// <summary>Dernière main qui a lâché la corde (pour la vibration d'avertissement de la ligne de tir).</summary>
+    public XRBaseInputInteractor LastStringHand { get; private set; }
+
     /// <summary>Vrai si l'arc est tenu par une main (ou si la règle est désactivée pour les tests).</summary>
     public bool IsBowHeld => !requireBowHeld || bowGrab == null || bowGrab.isSelected;
 
@@ -193,6 +196,7 @@ public class BowString : XRBaseInteractable
     protected override void OnSelectExited(SelectExitEventArgs args)
     {
         base.OnSelectExited(args);
+        LastStringHand = args.interactorObject as XRBaseInputInteractor;
 
         // Sélection annulée (perte de suivi, code) ou arc lâché pendant la tension : on ne tire pas.
         if (args.isCanceled || !IsBowHeld)
