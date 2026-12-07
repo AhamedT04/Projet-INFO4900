@@ -12,6 +12,9 @@ A virtual reality archery simulator for the Meta Quest 3 designed to replicate g
 **Scoring & Reset**: The arrow penetrates target's triggering audio feedback and updating the range's physical scoreboard. Players can switch shooting stations using teleportation locomotion.
 
 
+### Demo video
+▶️ [Watch the demo (2–3 min)](https://drive.google.com/file/d/162sCWa27ZwTmc7ZDyr_kw7-UQYuj6qDU/view?usp=drive_link)
+
 ## Roles
 
 | Role | Member |
@@ -178,6 +181,9 @@ Un simulateur de tir à l'arc en réalité virtuelle pour le Meta Quest 3, conç
 **Décoche et balistique** : Au relâchement, accompagné d'un retour sonore, la flèche est tirée selon le vecteur de tension, avec une chute due à la gravité et un ralentissement fixe dû à la résistance de l'air.\
 **Pointage et réinitialisation** : La flèche se plante dans la cible, déclenchant un retour sonore et mettant à jour le tableau de score physique du champ de tir. Les joueurs peuvent changer de poste de tir grâce à la locomotion par téléportation.
 
+
+### Vidéo de démonstration
+▶️ [Voir la démo (2–3 min)](https://drive.google.com/file/d/162sCWa27ZwTmc7ZDyr_kw7-UQYuj6qDU/view?usp=drive_link)
 
 ## Rôles
 
