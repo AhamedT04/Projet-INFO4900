@@ -45,7 +45,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Archery.Systems.DebugOverlay
   visibleOnStart: 1
-  developmentBuildsOnly: 0
+  developmentBuildsOnly: 1
   refreshInterval: 0.5
   anchor: {fileID: 0}
   distance: 1.2
