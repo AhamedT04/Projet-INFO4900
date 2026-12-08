@@ -86,3 +86,27 @@ Décisions :
 - Journaux IA de Ghita (#46) et de Rayann (#47) : jalon 5, puisqu'ils se tiennent jusqu'à la remise. Build hebdomadaire de Rayann (#24) : jalon 4.
 - Ghita garde ses crédits (#42) et son journal IA (#46) ; Rokiatou garde son journal IA (#45, PR #56) ; Rayann garde le build (#24) et son journal IA (#47). Personne n'écrit le journal IA d'un autre.
 
+## 2026-12-03 au 2026-12-05 — Tests au casque et corrections
+Pas de réunion en présentiel : suivi sur Teams et séances de test au casque, notés ici.
+Fait :
+- 3 déc. : test au casque de la version intégrée : tout fonctionne bien.
+- 4 déc. : réglages de confort de Rokiatou (#23) appliqués dans `Main` ; rotation fluide au joystick à la place du quart de tour.
+- 5 déc. : test complet au casque par Rayann.
+Décisions (5 déc.) :
+- La marche au joystick revient (#69, #71) : on recule souvent pour reprendre ses flèches. Une vignette de confort assombrit les bords pendant le mouvement.
+- Bogue de la main gauche corrigé (#70, PR #72) ; panneau de debug masqué au lancement.
+- Nouveau bogue trouvé par Rayann : on pouvait avancer vers la cible et tirer de plus près (#74). Correction « ligne de tir » (PR #75).
+- Performance validée au casque : 72 Hz stable (#25).
+
+## 2026-12-06 au 2026-12-07 — Version finale et préparation de la démo
+Fait :
+- PR #76 (panneau de debug coupé dans le build release) et #77 (lien de la vidéo de démo dans le README) fusionnées.
+- Diaporama préparé. Ordre de passage : gestion de projet et interactions (Ahamed), locomotion et interfaces (Rokiatou), environnement (rôle de Ghita, présenté par Ahamed car Ghita ne pouvait pas être présente), tests et build (Rayann).
+- Finitions sur la branche `ahamed/spectacle` : public dans les tribunes et ses réactions, fête de fin de manche, panneau « Comment jouer », recommencer en maintenant A ou X, oiseaux, points affichés à l'impact.
+
+## 2026-12-08 — Présentation
+Fait :
+- Présentation et démonstration devant la classe : elles se sont bien passées.
+Prochaines actions :
+- Fusionner `ahamed/spectacle` dans `main`, publier l'APK final en release v1.0 (#26), finir le README (#27) et ce journal (#48).
+

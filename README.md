@@ -9,11 +9,27 @@ A virtual reality archery simulator for the Meta Quest 3 designed to replicate g
 **Quiver & Nocking**: The player reaches to their hip to grab an arrow, aligns it with the bowstring, and locks it into the nock point.\
 **Drawing & Aiming**: The player pulls the string back using two-handed spatial tracking. As the draw distance increases, string tension, audio feedback, and controller haptics ramp up.\
 **Release & Balistics**: Upon release, accompanied by audio feedback, the arrow fires along the draw vector with gravity drop and a fixed air-resistance slowdown. \
-**Scoring & Reset**: The arrow penetrates target's triggering audio feedback and updating the range's physical scoreboard. Players can switch shooting stations using teleportation locomotion.
+**Scoring & Reset**: The arrow penetrates target's triggering audio feedback and updating the range's physical scoreboard. Players switch stations by teleporting, and can also walk with the joystick to step back to the quiver.
 
 
 ### Demo video
 ▶️ [Watch the demo (2–3 min)](https://drive.google.com/file/d/162sCWa27ZwTmc7ZDyr_kw7-UQYuj6qDU/view?usp=drive_link)
+
+## Features
+
+- **Two-handed bow**: grab the bow, take an arrow from the quiver, nock it and draw with the other hand. Arrow speed = 60 m/s × draw, so the draw sets the distance.
+- **Realistic flight**: gravity, fixed air drag, the arrow tip follows the curve, a short white trail, and the arrow sticks in what it hits.
+- **Scoring**: World Archery 10-zone target faces at 10, 20 and 30 m; score on each station's lectern and on a giant screen, with the session record.
+- **Game states**: 6-arrow rounds run by a `GameManager` (start at the first shot, end of round, Replay button, or restart any time by holding A or X).
+- **Shooting line**: no shot if the player has stepped past their station.
+- **Locomotion and comfort**: teleportation between stations, joystick walk and smooth turn with a vignette, floor tracking at the player's real height.
+- **Feedback**: string sound and haptics that grow with the draw, hit popup, crowd reactions (applause, disappointment, wave), fireworks at the end of the round.
+- **In-world interfaces**: handedness panel, "How to play" board, scoreboard; optional aim assist (B or Y).
+- **Nothing falls on the floor**: a released bow returns to its stand, an unnocked arrow returns to the quiver.
+
+### Download
+
+The final APK is attached to the [v1.0 release](https://github.com/AhamedT04/Projet-INFO4900/releases/tag/v1.0).
 
 ## Roles
 
@@ -35,10 +51,38 @@ Riley set up the XR configuration, the project structure and feature docs 005 to
 | XR | OpenXR + Meta Quest feature group, XR Interaction Toolkit 3.6.1 | Standard XR stack; XRI gives grab, sockets and teleportation out of the box |
 | Target | Meta Quest 3 (Android, IL2CPP, ARM64, Vulkan), 72 Hz | Headset required by the course |
 | Testing without headset | XR Interaction Simulator (keyboard and mouse) | Lets everyone test in the editor, Quest Link does not work on Linux |
-| Locomotion | Teleportation between shooting stations | Most comfortable option, no motion sickness |
+| Locomotion | Teleportation between stations, plus joystick walk (2 m/s) and smooth turn (60°/s) with a comfort vignette | Teleportation is the most comfortable; walking was added after headset tests to step back to the quiver, and the vignette limits motion sickness |
 | Arrows | Physics with gravity and fixed drag, speed = max speed x draw | Realistic trajectory; the draw directly controls the distance |
 | Performance | Arrows recycled through an `ArrowPool` | Avoids creating and destroying objects at every shot |
 | Score | Static events in `ScoreEvents` | Targets, scoreboard and GameManager don't need to know each other |
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Player["Player: XR Origin, hands, controllers"] --> Quiver
+    subgraph Interactions
+        Quiver --> BowString --> ArrowLauncher --> Arrow
+    end
+    ShootingLine -. allows the shot .-> ArrowLauncher
+    ArrowPool -. supplies arrows .-> Quiver
+    Arrow -- hit --> TargetFace
+    TargetFace -- ScoreEvents --> GameManager
+    ArrowLauncher -- Fired --> GameManager
+    Arrow -- Landed --> RoundLog
+    GameManager -- "StateChanged, ScoreChanged" --> Displays["ScoreBoard, lecterns, giant screen"]
+    RoundLog --> Displays
+    GameManager --> Show["Crowd, fireworks, How to play board"]
+```
+
+Modules talk through static events (`ScoreEvents`, `ArrowLauncher.Fired`, `Arrow.Landed`, `GameManager.StateChanged`): the target announces points without knowing who listens. Each member could build and test their part alone in a sandbox scene; the integrator assembles the prefabs in `Main.unity`.
+
+## Known limitations
+
+- The wind animates flags and windsocks but does not push the arrows.
+- Single player, rounds of 6 arrows.
+- Spectators hold fixed poses (no Animator) to stay at 72 Hz.
+- Quest Link does not work on Linux: editor tests use the XR Interaction Simulator, real tests are done on the headset.
 
 ## Credits and licenses
 
@@ -125,7 +169,7 @@ Check: **Project Settings → XR Plug-in Management → Project Validation** (An
 1. Get the latest `main` and open the project.
 2. **File → Build Profiles** → select **Android** → **Switch Profile** if it is not *Active* (the first switch reimports assets and takes a few minutes).
 3. **Scene List**: only `Scenes/Main` is checked.
-4. Check **Development Build** for test builds (allows the Profiler).
+4. **Development Build**: checked for test builds (Profiler, debug panel), unchecked for the final APK.
 5. Click **Build** → choose the `Builds/` folder at the project root (ignored by Git) → name it `INFO4900_Archery_vX.Y.apk`.
 6. The first build takes 10 to 20 minutes. The result must be *Build completed with a result of 'Succeeded'*.
 
@@ -146,7 +190,7 @@ The `..._BackUpThisFolder_ButDontShipItWithYourGame` folder created next to the 
 - Or **SideQuest** / **Meta Quest Developer Hub**: drag and drop the APK.
 - Or directly from Unity: **Build Profiles → Run Device → Refresh** → select the Quest → **Build And Run**.
 
-**Launch:** in the headset, **Library → Unknown Sources → INFO4900 Archery**.
+**Launch:** in the headset, **Library → Unknown Sources → Archery Range**.
 
 **Linux:** if `adb devices` does not see the headset:
 ```bash
@@ -179,11 +223,27 @@ Un simulateur de tir à l'arc en réalité virtuelle pour le Meta Quest 3, conç
 **Carquois et encochage** : Le joueur porte la main à sa hanche pour saisir une flèche, l'aligne avec la corde et l'enclenche au point d'encochage.\
 **Tension et visée** : Le joueur tire la corde vers l'arrière grâce au suivi spatial des deux mains. À mesure que la distance de tension augmente, la tension de la corde, le retour sonore et les vibrations des manettes s'intensifient.\
 **Décoche et balistique** : Au relâchement, accompagné d'un retour sonore, la flèche est tirée selon le vecteur de tension, avec une chute due à la gravité et un ralentissement fixe dû à la résistance de l'air.\
-**Pointage et réinitialisation** : La flèche se plante dans la cible, déclenchant un retour sonore et mettant à jour le tableau de score physique du champ de tir. Les joueurs peuvent changer de poste de tir grâce à la locomotion par téléportation.
+**Pointage et réinitialisation** : La flèche se plante dans la cible, déclenchant un retour sonore et mettant à jour le tableau de score physique du champ de tir. Les joueurs changent de poste par téléportation, et peuvent aussi marcher au joystick pour revenir au carquois.
 
 
 ### Vidéo de démonstration
 ▶️ [Voir la démo (2–3 min)](https://drive.google.com/file/d/162sCWa27ZwTmc7ZDyr_kw7-UQYuj6qDU/view?usp=drive_link)
+
+## Fonctionnalités
+
+- **Arc à deux mains** : on saisit l'arc, on prend une flèche dans le carquois, on l'encoche et on tend avec l'autre main. Vitesse de la flèche = 60 m/s × tension : la tension règle la distance.
+- **Vol réaliste** : gravité, frottement de l'air fixe, la pointe suit la courbe, une courte traînée blanche, et la flèche se plante là où elle touche.
+- **Score** : blasons World Archery à 10 zones à 10, 20 et 30 m ; score sur le pupitre de chaque poste et sur un écran géant, avec le record de la session.
+- **Gestion des états** : manches de 6 flèches gérées par un `GameManager` (début au premier tir, fin de manche, bouton Rejouer, ou recommencer à tout moment en maintenant A ou X).
+- **Ligne de tir** : pas de tir si le joueur a dépassé son poste.
+- **Locomotion et confort** : téléportation entre les postes, marche au joystick et rotation fluide avec vignette, suivi au sol à la vraie taille du joueur.
+- **Retours** : son de corde et vibrations qui montent avec la tension, points affichés à l'impact, réactions du public (applaudissements, déception, ola), feu d'artifice en fin de manche.
+- **Interfaces dans le monde** : panneau du choix de la main, panneau « Comment jouer », tableau de score ; aide à la visée en option (B ou Y).
+- **Rien ne tombe par terre** : l'arc lâché revient sur son support, une flèche lâchée avant l'encoche retourne au carquois.
+
+### Télécharger
+
+L'APK final est joint à la [release v1.0](https://github.com/AhamedT04/Projet-INFO4900/releases/tag/v1.0).
 
 ## Rôles
 
@@ -205,10 +265,38 @@ Riley a mis en place la configuration XR, la structure du projet et les fiches 0
 | XR | OpenXR + groupe de fonctionnalités Meta Quest, XR Interaction Toolkit 3.6.1 | Pile XR standard ; XRI fournit la saisie, les sockets et la téléportation |
 | Cible | Meta Quest 3 (Android, IL2CPP, ARM64, Vulkan), 72 Hz | Casque exigé par le cours |
 | Tests sans casque | XR Interaction Simulator (clavier et souris) | Tout le monde peut tester dans l'éditeur, Quest Link ne marche pas sous Linux |
-| Locomotion | Téléportation entre les postes de tir | Le plus confortable, pas de nausée |
+| Locomotion | Téléportation entre les postes, plus marche au joystick (2 m/s) et rotation fluide (60°/s) avec vignette de confort | La téléportation est la plus confortable ; la marche a été ajoutée après les tests au casque pour revenir au carquois, et la vignette limite la nausée |
 | Flèches | Physique avec gravité et frottement fixe, vitesse = vitesse max x tension | Trajectoire réaliste ; la tension règle directement la distance |
 | Performance | Flèches recyclées par un `ArrowPool` | Évite de créer et détruire des objets à chaque tir |
 | Score | Événements statiques dans `ScoreEvents` | Les cibles, le tableau et le GameManager n'ont pas besoin de se connaître |
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Joueur["Joueur : XR Origin, mains, manettes"] --> Quiver
+    subgraph Interactions
+        Quiver --> BowString --> ArrowLauncher --> Arrow
+    end
+    ShootingLine -. autorise le tir .-> ArrowLauncher
+    ArrowPool -. fournit les flèches .-> Quiver
+    Arrow -- impact --> TargetFace
+    TargetFace -- ScoreEvents --> GameManager
+    ArrowLauncher -- Fired --> GameManager
+    Arrow -- Landed --> RoundLog
+    GameManager -- "StateChanged, ScoreChanged" --> Affichage["ScoreBoard, pupitres, écran géant"]
+    RoundLog --> Affichage
+    GameManager --> Spectacle["Public, feu d'artifice, panneau Comment jouer"]
+```
+
+Les modules communiquent par événements statiques (`ScoreEvents`, `ArrowLauncher.Fired`, `Arrow.Landed`, `GameManager.StateChanged`) : la cible annonce les points sans savoir qui écoute. Chaque membre a pu développer et tester sa partie seul dans sa scène sandbox ; l'intégrateur assemble les prefabs dans `Main.unity`.
+
+## Limitations connues
+
+- Le vent anime les drapeaux et les manches à air, mais ne pousse pas les flèches.
+- Un seul joueur, manches de 6 flèches.
+- Les spectateurs gardent une pose fixe (sans Animator) pour rester à 72 Hz.
+- Quest Link ne marche pas sous Linux : les tests dans l'éditeur passent par le XR Interaction Simulator, les vrais tests se font au casque.
 
 ## Crédits et licences
 
@@ -295,7 +383,7 @@ Vérification : **Project Settings → XR Plug-in Management → Project Validat
 1. Récupérer la dernière version de `main` et ouvrir le projet.
 2. **File → Build Profiles** → sélectionner **Android** → **Switch Profile** s'il n'est pas *Active* (le premier passage réimporte les assets, quelques minutes).
 3. **Scene List** : seule `Scenes/Main` est cochée.
-4. Cocher **Development Build** pour les builds de test (permet d'utiliser le Profiler).
+4. **Development Build** : coché pour les builds de test (Profiler, panneau de debug), décoché pour l'APK final.
 5. Cliquer sur **Build** → choisir le dossier `Builds/` à la racine du projet (ignoré par Git) → nommer le fichier `INFO4900_Archery_vX.Y.apk`.
 6. Le premier build prend 10 à 20 minutes. Le résultat doit être *Build completed with a result of 'Succeeded'*.
 
@@ -316,7 +404,7 @@ Le dossier `..._BackUpThisFolder_ButDontShipItWithYourGame` créé à côté de 
 - Ou avec **SideQuest** / **Meta Quest Developer Hub** : glisser-déposer l'APK.
 - Ou directement depuis Unity : **Build Profiles → Run Device → Refresh** → choisir le Quest → **Build And Run**.
 
-**Lancement :** dans le casque, **Bibliothèque → Sources inconnues → INFO4900 Archery**.
+**Lancement :** dans le casque, **Bibliothèque → Sources inconnues → Archery Range**.
 
 **Linux :** si `adb devices` ne voit pas le casque :
 ```bash
