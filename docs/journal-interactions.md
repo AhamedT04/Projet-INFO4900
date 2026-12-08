@@ -234,6 +234,42 @@ Ce journal répond à l'exigence de traçabilité du projet (usage de l'IA, déc
 - **Tests (éditeur, XR Interaction Simulator, `Main`) :** tir normal aux 3 postes ; après avoir avancé d'environ 1 m vers la cible, le tir est refusé (message, flèche toujours encochée) ; revenu derrière la ligne, le tir repart ; fin de manche et corde trop peu tendue inchangées. Aucune erreur rouge. À vérifier au casque par Rayann (marche au joystick et pas réels dans la pièce).
 - **IA :** Claude (claude-opus-5-5) — code de la vérification et du message, rédaction de cette entrée, à partir des consignes du superviseur. Tests faits par Ahamed.
 
+## 2026-12-07 — Ambiance de stade : tribunes, public, fête de fin, oiseaux
+
+- **Objectif :** rendre la démo plus vivante, à partir de ce qui avait été préparé et testé dans ma branche locale de secours (« plan B »), repris ici dans une branche partie de `main` à jour et adapté au jeu actuel.
+- **Contenu :**
+  - deux tribunes (gauche et droite des cibles, à x = ±24 m) avec un public assis face au terrain (`Grandstand.cs`) : spectateurs posés par « muscles » humanoïdes puis figés (Animator coupé, pas d'ombres), 60 au plus par tribune, pour rester léger sur le Quest ;
+  - public qui réagit (`CrowdReactions.cs`) : murmure en continu, applaudissements et sauts sur un 9 ou un 10, « ohhh » sur une flèche manquée, ola et applaudissements en fin de manche (sons 3D ; les sons de foule sont de vrais enregistrements, voir l'entrée « Vrais sons de foule » plus bas) ;
+  - un petit écran de score derrière chaque tribune (même script que l'écran géant) ;
+  - fête de fin de manche (`Celebration.cs`) : feux d'artifice derrière le mur, plus nombreux si le score est haut, confettis à 40 points ou plus ou sur un record ; deux systèmes de particules réutilisés ;
+  - « +points » au point d'impact, tourné vers le joueur, taille selon la distance (`HitPopup.cs`) ;
+  - quelques oiseaux de décor (`Bird.cs`, `BirdFlock.cs`) : par défaut sans collider, ils ne changent rien au score ; une option « obstacles » existe mais reste désactivée ;
+  - fanions au-dessus des tribunes (`RangeDressing`), brume légère au loin (55 à 220 m), arbres écartés pour laisser la place aux tribunes.
+- **Installation :** menu Archery > Installer le spectacle (`Editor/SpectacleSetup.cs`) ; menu Archery > Retirer la brume si les FPS baissent.
+- **Asset externe :** « Character Pack - Lowpoly FREE » (elvismd, licence standard de l'Asset Store), sans sa scène d'exemple ; ajouté dans `docs/credits.md`.
+- **Tests :** testé par Ahamed le 7 déc. dans Unity puis au casque Quest 3 (Build and Run) : tribunes, public, réactions, feux d'artifice et oiseaux fonctionnent ; vidéos enregistrées. Si les FPS baissent un jour : retirer d'abord la brume, puis réduire le nombre de spectateurs.
+- **IA :** Claude (claude-opus-5-5) — scripts des tribunes, du public, de la fête et des oiseaux, sons d'oiseaux et de feu d'artifice générés, menu d'installation, rédaction de cette entrée. Choix et tests faits par Ahamed.
+
+## 2026-12-07 — Recommencer à tout moment et panneau « Comment jouer »
+
+- **Objectif :** pendant la démo, pouvoir relancer une partie sans quitter le jeu, et expliquer les règles à un joueur qui découvre le jeu sans qu'on ait à parler.
+- **Recommencer (`Core/Scripts/RestartControl.cs`) :** garder A ou X enfoncé 1 seconde (R au clavier) appelle `GameManager.ResetGame()`, même en pleine manche. Une barre de progression apparaît devant les yeux pendant l'appui, puis « Partie recommencée ». L'appui long évite les relances par erreur.
+- **Panneau « Comment jouer » (`UI/Scripts/HowToPlayPanel.cs`) :** un tableau en bois sur deux pieds posé au sol, à gauche du poste 1 et tourné vers le joueur. Il explique le but, les 4 étapes du tir (mises en avant tour à tour), les règles et les boutons. Il sort du sol à l'accueil et redescend dès la première flèche tirée (il suit `GameManager.StateChanged`).
+- **Installation :** menu Archery > Installer « Comment jouer » et « Recommencer » (`Editor/AideSetup.cs`).
+- **Correction en cours de route :** la première version flottait devant les tribunes et cachait la vue ; déplacée à gauche du poste 1 et transformée en tableau sur pieds, puis reculée derrière la ligne de tir car le pupitre du poste 1 la masquait en partie, à la demande d'Ahamed.
+- **Tests :** testé par Ahamed le 7 déc. dans Unity puis au casque Quest 3 (Build and Run) : tout fonctionne ; vidéos enregistrées.
+- **IA :** Claude (claude-opus-5-5) — scripts, menu d'installation, rédaction de cette entrée. Choix de l'emplacement, du contenu et tests faits par Ahamed.
+
+## 2026-12-07 — Vrais sons de foule
+
+- **Problème :** les cris et les « ohhh » de la foule, générés par synthèse, sonnaient faux (voix artificielles).
+- **Solution :** remplacement des 4 sons de foule par de vrais enregistrements choisis sur Pixabay et écoutés par Ahamed : acclamation, applaudissements, déception et murmure. Ils gardent les mêmes noms de fichiers (et les mêmes `.meta`), donc aucun réglage Unity ne change.
+- **Traitement :** coupe des silences, mono 44,1 kHz, volume égalisé (-16 LUFS pour les réactions) et fondu en fin de son. Le murmure est rendu plus discret pour rester un vrai bruit de fond : variations de volume lissées (de 13 dB à 4 dB d'écart), aigus adoucis, -26 LUFS, et une boucle sans coupure audible grâce à un fondu croisé de la fin vers le début.
+- **Script :** `tools/generer_sons_stade.py` ne régénère plus les sons de foule (sauf avec l'option `--foule-synthese`), pour ne pas écraser les enregistrements.
+- **Crédits :** auteurs, liens et licence Pixabay ajoutés dans `docs/credits.md`.
+- **Tests :** testé par Ahamed le 7 déc. dans Unity puis au casque Quest 3 (Build and Run) : tout fonctionne ; vidéos enregistrées.
+- **IA :** Claude (claude-opus-5-5) — recherche des sons sur Pixabay, traitement audio avec ffmpeg et numpy, mise à jour des crédits et de cette entrée. Écoute et choix finaux faits par Ahamed.
+
 ## Gestion de projet assistée par IA (depuis le 17 nov.)
 
 En plus du code (entrées ci-dessus), j'ai utilisé l'IA pour mon rôle de chef de projet et d'intégrateur.
