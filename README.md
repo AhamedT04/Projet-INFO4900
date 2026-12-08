@@ -13,7 +13,9 @@ A virtual reality archery simulator for the Meta Quest 3 designed to replicate g
 
 
 ### Demo video
-▶️ [Watch the demo (2–3 min)](https://drive.google.com/file/d/162sCWa27ZwTmc7ZDyr_kw7-UQYuj6qDU/view?usp=drive_link)
+One full round in a single take, from the start menu to the final score (1 min 30).
+
+https://github.com/user-attachments/assets/12937718-a581-4398-9320-f611662731da
 
 ## Features
 
@@ -231,7 +233,9 @@ Un simulateur de tir à l'arc en réalité virtuelle pour le Meta Quest 3, conç
 
 
 ### Vidéo de démonstration
-▶️ [Voir la démo (2–3 min)](https://drive.google.com/file/d/162sCWa27ZwTmc7ZDyr_kw7-UQYuj6qDU/view?usp=drive_link)
+Une manche complète en une seule prise, du menu de départ au score final (1 min 30).
+
+https://github.com/user-attachments/assets/12937718-a581-4398-9320-f611662731da
 
 ## Fonctionnalités
 
