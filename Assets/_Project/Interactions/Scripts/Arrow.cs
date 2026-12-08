@@ -1,6 +1,12 @@
 using Archery.Systems;
 using UnityEngine;
 
+/// <summary>Objet qui fait dévier une flèche au lieu de l'arrêter (les oiseaux, s'ils sont réglés en obstacles).</summary>
+public interface IArrowDeflector
+{
+    void OnArrowHit(Arrow arrow, Vector3 point);
+}
+
 /// <summary>
 /// Flèche. Une fois lancée :
 /// - la gravité la fait retomber (Rigidbody.useGravity),
@@ -182,6 +188,17 @@ public class Arrow : MonoBehaviour, IPoolable
     {
         if (!isFlying)
             return;
+
+        // Obstacle qui fait dévier la flèche au lieu de l'arrêter (oiseau) : elle perd sa vitesse et retombe.
+        var deflector = collision.collider.GetComponentInParent<IArrowDeflector>();
+        if (deflector != null)
+        {
+            foreach (var c in colliders)
+                Physics.IgnoreCollision(c, collision.collider);
+            body.linearVelocity = lastVelocity * 0.2f + Random.insideUnitSphere * 1.5f;
+            deflector.OnArrowHit(this, collision.GetContact(0).point);
+            return;
+        }
 
         isFlying = false;
         if (LogImpact)

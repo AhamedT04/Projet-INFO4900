@@ -9,7 +9,8 @@ namespace Archery.Environment
     /// - ligne de tir blanche, lignes entre les couloirs, distance peinte au sol devant chaque cible ;
     /// - numéro au-dessus de chaque cible, avec un drapeau de vent sur le dessus ;
     /// - manches à air aux quatre coins du terrain ;
-    /// - banderoles sur le mur pare-flèches et panneaux le long du terrain (couleurs des anneaux olympiques).
+    /// - banderoles sur le mur pare-flèches et panneaux le long du terrain (couleurs des anneaux olympiques) ;
+    /// - fanions au-dessus des tribunes.
     /// Tout est fait de formes simples sans ombres portées : léger pour le Quest.
     /// À mettre sur un objet vide de Main, à l'origine.
     /// </summary>
@@ -51,6 +52,8 @@ namespace Archery.Environment
             BuildWallBanners();
             if (sideBoardsX > 0f)
                 BuildSideBoards();
+            foreach (var stand in FindObjectsByType<Grandstand>(FindObjectsSortMode.None))
+                BuildPennants(stand);
         }
 
         // ---------- Sol ----------
@@ -215,11 +218,72 @@ namespace Archery.Environment
             label.transform.localPosition = position + rotation * new Vector3(0f, -size.y * 0.04f, -(solid ? 0.06f : 0.02f));
         }
 
+        // ---------- Fanions ----------
+
+        void BuildPennants(Grandstand stand)
+        {
+            // Guirlande au-dessus de la tribune, d'un bout à l'autre, avec un peu de mou.
+            Transform t = stand.transform;
+            float h = stand.TopHeight + 2.6f;
+            Vector3 a = t.TransformPoint(new Vector3(-stand.Width / 2f, h, 0.2f));
+            Vector3 b = t.TransformPoint(new Vector3(stand.Width / 2f, h, 0.2f));
+            BuildPoles(a, b);
+            Garland(a, b, 0.6f, 28);
+        }
+
+        void BuildPoles(Vector3 a, Vector3 b)
+        {
+            foreach (var p in new[] { a, b })
+            {
+                var pole = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                pole.name = "Mat_Fanions";
+                Destroy(pole.GetComponent<Collider>());
+                pole.transform.SetParent(transform, false);
+                pole.transform.position = new Vector3(p.x, p.y / 2f, p.z);
+                pole.transform.localScale = new Vector3(0.08f, p.y / 2f, 0.08f);
+                Paint(pole, new Color(0.85f, 0.85f, 0.88f));
+            }
+        }
+
+        /// <summary>Une guirlande = un maillage par couleur (5 objets au total, quel que soit le nombre de fanions).</summary>
+        void Garland(Vector3 a, Vector3 b, float sag, int count)
+        {
+            var verts = new List<Vector3>[Palette.Length];
+            var tris = new List<int>[Palette.Length];
+            for (int c = 0; c < Palette.Length; c++) { verts[c] = new List<Vector3>(); tris[c] = new List<int>(); }
+            Vector3 along = (b - a) / count;
+            for (int i = 0; i < count; i++)
+            {
+                float u0 = (float)i / count, u1 = (i + 0.7f) / count, um = (i + 0.35f) / count;
+                Vector3 p0 = Rope(a, b, sag, u0), p1 = Rope(a, b, sag, u1);
+                Vector3 tip = Rope(a, b, sag, um) + Vector3.down * 0.45f;
+                int c = i % Palette.Length;
+                int n = verts[c].Count;
+                verts[c].Add(transform.InverseTransformPoint(p0));
+                verts[c].Add(transform.InverseTransformPoint(p1));
+                verts[c].Add(transform.InverseTransformPoint(tip));
+                tris[c].AddRange(new[] { n, n + 1, n + 2 });
+            }
+            for (int c = 0; c < Palette.Length; c++)
+            {
+                var go = new GameObject("Fanions", typeof(MeshFilter), typeof(MeshRenderer));
+                go.transform.SetParent(transform, false);
+                var mesh = new Mesh { name = "Fanions" };
+                mesh.SetVertices(verts[c]);
+                mesh.SetTriangles(tris[c], 0);
+                mesh.RecalculateNormals();
+                go.GetComponent<MeshFilter>().sharedMesh = mesh;
+                Paint(go, Palette[c], doubleSided: true);
+            }
+        }
+
+        static Vector3 Rope(Vector3 a, Vector3 b, float sag, float u) => Vector3.Lerp(a, b, u) + Vector3.down * (sag * 4f * u * (1f - u));
+
         // ---------- Utilitaires ----------
 
         static List<TargetFace> SortedFaces()
         {
-            var faces = new List<TargetFace>(FindObjectsByType<TargetFace>(FindObjectsSortMode.None));
+            var faces = new List<TargetFace>(TargetFace.All);
             faces.Sort((p, q) => p.transform.position.x.CompareTo(q.transform.position.x));
             return faces;
         }

@@ -21,8 +21,20 @@ Ce document présente les ressources externes utilisées dans le projet INFO4900
 | Ressource | Auteur | Source | Licence | Utilisation |
 | --- | --- | --- | --- | --- |
 | Nature Pack - Low Poly Trees & Bushes | Downtown Game Studio | [Unity Asset Store](https://assetstore.unity.com/packages/3d/vegetation/nature-pack-low-poly-trees-bushes-210184) | Standard Unity Asset Store EULA | Arbres et végétation utilisés pour le décor du champ de tir. |
+| Character Pack - Lowpoly FREE | elvismd | Unity Asset Store | Standard Unity Asset Store EULA | Spectateurs assis dans les tribunes (sans la scène d'exemple du pack). |
 
 Les matériaux du pack ont été adaptés au pipeline de rendu URP utilisé dans le projet.
+
+### Sons de foule
+
+Enregistrements téléchargés sur Pixabay le 7 décembre 2026. Ils ont été coupés, mis en mono 44,1 kHz et égalisés en volume (et le murmure rendu bouclable) avant d'être placés dans `Assets/_Project/Environment/Audio/`.
+
+| Fichier du projet | Son original | Auteur | Source | Licence | Utilisation |
+| --- | --- | --- | --- | --- | --- |
+| `Foule_Acclamation.wav` | Crowd Cheer and Applause | DRAGON-STUDIO | [Pixabay](https://pixabay.com/sound-effects/people-crowd-cheer-and-applause-406644/) | Pixabay Content License | Acclamation du public pour un 10 ou un nouveau record. |
+| `Foule_Applaudissements.wav` | Crowd applause | Driken5482 | [Pixabay](https://pixabay.com/sound-effects/people-crowd-applause-236697/) | Pixabay Content License | Applaudissements pour un 7 à 9 et en fin de manche. |
+| `Foule_Deception.wav` | Crowd Disappointment Reaction | Universfield | [Pixabay](https://pixabay.com/sound-effects/people-crowd-disappointment-reaction-352718/) | Pixabay Content License | « Ohhh » déçu quand une flèche rate la cible. |
+| `Foule_Murmure.wav` | Crowd Talking Quietly Stadium | freesound_community | [Pixabay](https://pixabay.com/sound-effects/people-crowd-talking-quietly-stadium-102065/) | Pixabay Content License | Murmure de foule en fond sonore, joué en boucle. |
 
 ## 3. Polices de caractères
 
@@ -44,6 +56,8 @@ Les ressources suivantes ont été générées par les scripts de l'équipe et n
 | `Blason.png` | `tools/generer_blason.py` | Texture du blason à 10 zones utilisée pour les cibles et l'affichage des impacts. |
 | `Ecran_Dix.wav` | `tools/generer_sons_ecran.py` | Retour sonore lorsqu'un joueur obtient 10 points. |
 | `Ecran_Fin.wav` | `tools/generer_sons_ecran.py` | Retour sonore de fin de manche. |
+| `Oiseau_Chant.wav`, `Oiseau_Effraye.wav` | `tools/generer_sons_stade.py` | Chant des oiseaux et envol quand une flèche les effraie. |
+| `Feu_Artifice.wav` | `tools/generer_sons_stade.py` | Feu d'artifice de fin de manche. |
 
 Le ciel procédural est également configuré directement dans Unity par l'équipe.
 
@@ -53,6 +67,7 @@ Le ciel procédural est également configuré directement dans Unity par l'équi
 - [Unity Package Distribution License](https://unity3d.com/legal/licenses/Unity_Package_Distribution_License)
 - [Unity Asset Store EULA](https://unity.com/legal/as-terms)
 - [SIL Open Font License 1.1](https://openfontlicense.org/open-font-license-official-text/)
+- [Pixabay Content License](https://pixabay.com/service/license-summary/)
 
 Les licences et les notices tierces des packages Unity sont également disponibles dans leurs fichiers `LICENSE.md` et `Third Party Notices.md`, lorsqu'ils sont fournis.
 
